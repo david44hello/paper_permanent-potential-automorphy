@@ -1,0 +1,849 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs,graphicx}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={One Universal Tower Makes Elliptic Curves and All Symmetric Powers Permanently Automorphic},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{openquestion}[theorem]{Open Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\PGL}{PGL}
+\DeclareMathOperator{\GSp}{GSp}
+\DeclareMathOperator{\Sp}{Sp}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\rec}{rec}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Res}{Res}
+
+\title[Permanent Potential Automorphy and a Universal Tower]{One Universal Tower Makes Elliptic Curves and All Symmetric Powers Permanently Automorphic}
+\author{Dave Goel}
+\subjclass[2020]{Primary 11F80; Secondary 11F41, 11G05, 11R39, 11G18}
+\keywords{potential automorphy, symmetric powers, elliptic curves, Hilbert modular forms, CM fields, automorphy lifting, universal tower}
+
+\makeatletter
+\g@addto@macro\@setauthors{%
+  \begin{center}
+  \vspace{0.4\baselineskip}
+  \footnotesize First version: December 15, 2026. This version: December 15, 2026.
+  \end{center}%
+}
+\makeatother
+
+\begin{document}
+
+\begin{abstract}
+For every totally real field $F$, we construct an odd-degree totally real field $B/\mathbb{Q}$ such that every non-CM elliptic curve over $F$ and all of its symmetric powers are cuspidal automorphic with the expected local parameters over every totally real or CM field that contains $FB$, with no condition on ramification, degree, Galois group, or disjointness. We may choose $B$ to accommodate any prescribed finite list of non-CM regular algebraic Hilbert cusp forms at the same time, while outside finitely many $j$-invariants the elliptic curves need only $B=\mathbb{Q}$. In even rank $n$, once we fix a totally odd residual symplectic representation over $F$ in characteristic $p>2(n+1)$ whose image contains $\Sp_n(k)$, we obtain one field $B$ such that every regular, potentially diagonalizable symplectic lift is automorphic over every totally real field containing $FB$. Over CM fields, we replace disjointness for weight-two systems by two unramified primes. We also build one infinite odd-degree tower that serves all of these results and preserves joint adelic images of bounded-dimension abelian varieties. Key algebraic and group-theoretic steps of the proofs are verified in Lean~4.\footnotemark
+\end{abstract}
+
+\maketitle
+\footnotetext[1]{We formalize in Lean~4 with Mathlib the elementary group-theoretic, combinatorial, and algebraic ingredients of the proofs (18 core statements across this paper and its companion, among them the Sylow-$2$ odd-degree device, transvection generation and perfectness of $\Sp_n(k)$, the conjugation argument of Lemma~\ref{lem:conj}, and the $A_N$-section exclusion of Section~\ref{sec:tower}), together with the logical structure of Theorems~\ref{thm:A}--\ref{thm:D} over explicit typed hypotheses representing the cited theorems and the arithmetic-geometric and analytic steps left outside Lean; automorphy itself is not formalized (Remark~\ref{rem:lean}). Checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. Lean source: \url{https://github.com/david44hello/paper_permanent-potential-automorphy}}
+\setcounter{footnote}{1}
+
+\section{Introduction}\label{sec:intro}
+
+A persistent obstacle in the Langlands program and the Fontaine--Mazur conjecture is that potential automorphy is fragile under further enlargement of the field. In classical potential automorphy theorems, from Barnet-Lamb, Gee, Geraghty, and Taylor~\cite{BLGGT} to Allen, Calegari, Caraiani, Gee, Helm, Le~Hung, Newton, Scholze, Taylor, and Thorne~\cite{ACC}, one produces an auxiliary base-change field tailored to a single curve or a finite list of compatible systems. If we enlarge that field further, we may break the residual image or the local hypotheses unless the new extension is linearly disjoint from an auxiliary Galois field. Earlier persistence results~\cite{Sn,ACC,Th} still depended on the given curve or representation, were restricted to $\mathbb{Q}$, or required disjointness hypotheses that rule out uniform families.
+
+In this paper, we show that we can make potential automorphy permanent and realize it along one universal odd-degree tower. Over any totally real number field $F$, we construct an odd-degree totally real field $B/\mathbb{Q}$ such that every non-CM elliptic curve over $F$ and all of its symmetric powers $\Sym^m$ ($m\ge 1$) are cuspidal automorphic with the expected local parameters over every totally real or CM field $U\supseteq FB$ (Theorem~\ref{thm:A}). We impose no condition on ramification, degree, Galois group, or disjointness. Outside finitely many $j$-invariants that depend only on $F$, we may take $B=\mathbb{Q}$ for the elliptic curves. Before choosing $B$, we may also specify any finite list of non-CM regular algebraic Hilbert cusp forms of arbitrary weights, and one field $B$ serves all of them simultaneously.
+
+In arbitrary even rank $n\ge 2$, we fix only a residual symplectic representation over $F$ with large image. After one odd-degree enlargement $B$, we show that every finitely ramified, Hodge--Tate regular, potentially diagonalizable symplectic lift is automorphic over every totally real field $U\supseteq FB$, even when the lift is first defined over $U$ with no bound on its weights (Theorem~\ref{thm:B}). Over CM fields without polarization, we remove the auxiliary disjointness hypothesis of~\cite[Theorem~7.1.11]{ACC}. Instead, we require only that some two primes from a chosen finite set stay unramified in $U/\mathbb{Q}$ (Theorem~\ref{thm:C}). When we combine these constructions, we build one infinite odd-degree totally real tower $\Omega/\mathbb{Q}$ that has finite local degrees at every prime, infinitely many completely split primes, and full linear disjointness from arbitrary iterated solvable and bounded-dimensional linear Galois extensions (Theorem~\ref{thm:D}). In Figure~\ref{fig:coverage} we compare what was previously known with what we prove here, and in Table~\ref{tab:comparison} we record the exact comparison across all four theorems.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_coverage_grid.pdf}
+\caption{Automorphy persistence across four families of arithmetic objects and five base-field regimes. Top panel~(a): previously known results from \cite{FLHS,BLGGT,Sn,Th,ACC,NT}. Bottom panel~(b): what this paper proves (Theorems~\ref{thm:A}--\ref{thm:D}), showing permanent automorphy over every totally real or CM overfield $U\supseteq FB$ and simultaneous realization along one universal odd-degree tower $\Omega$. Regularity of Hodge--Tate weights is still needed in Theorem~\ref{thm:B}, and Theorem~\ref{thm:A} does not descend across $FB/F$.}
+\label{fig:coverage}
+\end{figure}
+
+\subsection{Permanence over totally real fields}\label{subsec:perm-intro}
+
+All number fields lie inside a fixed algebraic closure $\overline{\mathbb{Q}}$ of $\mathbb{Q}$. A CM field is a totally imaginary quadratic extension of a totally real number field. An elliptic curve over a field of characteristic zero is non-CM if its geometric endomorphism ring is $\mathbb{Z}$. A \emph{strong realization} of a symmetric power $\Sym^m$ is a cuspidal automorphic representation of $\GL_{m+1}$ whose local Langlands parameters match the prescribed local parameters at every finite and archimedean place, in the normalization of Section~\ref{sec:prelim}. At finite places, this match includes the monodromy operator up to isomorphism of Frobenius-semisimple Weil--Deligne parameters. To transfer a local prescription to a larger field, we restrict locally at every place above each original place. A finite extension is a \emph{cyclic tower} if it admits a tower of cyclic extensions, allowing the trivial extension.
+
+\begin{maintheorem}\label{thm:A}
+Let $F$ be a totally real number field. There exists a totally real number field $B/\mathbb{Q}$ of odd degree such that for every totally real or CM number field $U\supseteq FB$, every non-CM elliptic curve $E/F$ has strong realizations over $U$ for every symmetric power $\Sym^m$ ($m\ge 1$). The same holds over every cyclic tower above $U$. Moreover:
+\begin{enumerate}
+\item Outside a finite set of $j$-invariants depending only on $F$, we may take $B=\mathbb{Q}$.
+\item Before choosing $B$, we may specify any finite list of non-CM regular algebraic cuspidal Hilbert modular forms on $\GL_2(\mathbb{A}_F)$, with no upper bound on their weights. Every symmetric power $\Sym^m$ ($m\ge 1$) of each chosen form has a strong realization over $U$ and over every cyclic tower above $U$. We may choose the elliptic curves, symmetric power degrees, and overfield $U$ freely after fixing $B$.
+\item One field $B$ works simultaneously for any finite list of totally real ground fields with all their non-CM elliptic curves and specified Hilbert forms. We may require $B$ to split completely at any prescribed finite set of rational primes, to be linearly disjoint from any prescribed finite extension of $\mathbb{Q}$, and to have normal closure over $\mathbb{Q}$ with Galois group $S_a$ of arbitrarily large degree $a$.
+\end{enumerate}
+\end{maintheorem}
+
+Once we fix $B$, we may take $U$ to be the splitting field of any polynomial over $FB$ whose roots are real at every embedding, any subfield of that splitting field containing $FB$, or any totally imaginary quadratic extension of such a subfield. We impose no bound on the ramified primes, the degree $[U:FB]$, or the Galois group of the normal closure of $U$. In the reverse direction, Theorem~\ref{thm:A} gives no descent across $FB/F$.
+
+\begin{table}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+Arithmetic objects & Previous persistence & This paper & Overfield condition \\
+\midrule
+Non-CM elliptic curves over totally real $F$ &
+All but fin.\ $j$ over $F$ \cite{FLHS,NT}; $m=1$ over $\mathbb{Q}_\infty$ \cite{Th}; disjoint $U$: $m=1$ \cite{Sn}, $E/\mathbb{Q}$ with fin.\ many $m$ \cite[Cor.~7.2.4]{ACC} &
+One odd-degree $B$ for all curves and all $\Sym^m$ (Thm.~\ref{thm:A}) &
+Any totally real or CM $U\supseteq FB$ \\
+Hilbert cusp forms over $F$ &
+All $\Sym^m$ over $F$ \cite{NT}; finite lists with avoidance \cite[Prop.~7.2.3]{ACC} with \cite{BLGGT} &
+Same $B$, finite list of arbitrary weights, all $\Sym^m$ (Thm.~\ref{thm:A}(2)) &
+Any totally real or CM $U\supseteq FB$ \\
+Even-rank symplectic lifts of fixed $\bar r$ &
+Weight-zero witness with disjointness \cite[Prop.~7.2.3]{ACC} &
+Uniform lifting for lifts first defined over $U$, unbounded weights (Thm.~\ref{thm:B}) &
+Any totally real $U\supseteq FB$ \\
+CM weight-two systems (non-polarized) &
+Disjointness and fixed unramified prime set \cite[Thm.~7.1.11]{ACC} &
+Any two surviving unramified primes from $\mathcal{P}$ (Thm.~\ref{thm:C}) &
+CM $U\supseteq FB$ satisfying~\eqref{eq:two-primes} \\
+All of the above simultaneously &
+Separate field per object &
+One odd-degree tower $\Omega$ disjoint from $T_d(P)$ (Thm.~\ref{thm:D}) &
+Finite local degrees; preserves adelic images \\
+\bottomrule
+\end{tabular}
+\caption{Summary of prior persistence results and Theorems~\ref{thm:A}--\ref{thm:D}.}
+\label{tab:comparison}
+\end{table}
+
+We write $G_F=\Gal(\overline{\mathbb{Q}}/F)$ for the absolute Galois group and use the polarization conventions of \cite[\S\S 1--2]{BLGGT}. Over a totally real field, a symplectic representation carries a perfect alternating pairing up to a multiplier character. It is \emph{totally odd} when that multiplier takes the value $-1$ at every complex conjugation. A lift is a continuous representation over a finite extension of $\mathbb{Q}_p$ with a stable lattice reducing to the given residual representation, whose multiplier reduces to the prescribed multiplier. A representation is \emph{Hodge--Tate regular} if its labelled Hodge--Tate weights are distinct at every embedding, and potentially diagonalizable in the sense of \cite[\S 1.4]{BLGGT}.
+
+\begin{maintheorem}\label{thm:B}
+Let $F$ be a totally real number field, let $n\ge 2$ be even, let $p>2(n+1)$ be prime, and let $k$ be a finite field of characteristic $p$. Fix a continuous totally odd representation
+\begin{equation}\label{eq:res-symp}
+  \bar r \colon G_F \longrightarrow \GSp_n(k), \qquad \Sp_n(k) \subseteq \bar r(G_F).
+\end{equation}
+We can choose $B/\mathbb{Q}$ as in Theorem~\ref{thm:A} so that for every totally real number field $U\supseteq FB$, every finitely ramified, Hodge--Tate regular, symplectic lift of $\bar r|_{G_U}$ with totally odd multiplier that is potentially diagonalizable at each place above $p$ is automorphic as a polarized representation in the sense of \cite[\S 2.1]{BLGGT}. We may include any finite list of residual data~\eqref{eq:res-symp} simultaneously with Theorem~\ref{thm:A}.
+\end{maintheorem}
+
+In Theorem~\ref{thm:B}, the field $B$ depends only on the residual data~\eqref{eq:res-symp}. It does not depend on the characteristic-zero lifts, their ramification sets, their Hodge--Tate weights, or the ramification indices of $U$ above $p$. We prove automorphy of the lift here, whereas the all-place agreement in Theorem~\ref{thm:A} comes from the compatible systems attached to the two-dimensional representations. Regularity is essential to the method: for instance, the four weights $(0,0,1,1)$ of the first cohomology of an abelian surface are not regular.
+
+\subsection{Two-prime stability over CM fields and the universal tower}\label{subsec:cm-intro}
+
+Over a CM field, a two-dimensional compatible system need have no relation to its complex conjugate. A \emph{weight-two system} over a CM field $F$ is a strongly irreducible, very weakly compatible rank-two system of Galois representations with labelled Hodge--Tate weights $\{0,1\}$ in the sense of \cite[\S 7.1]{ACC}, together with a complex embedding of its coefficient field. In Section~\ref{sec:cm}, we define the canonical tempered local prescription at every place. It matches geometry for elliptic curves and real-multiplication abelian varieties (Section~\ref{subsec:cm-examples}), and matches the local Langlands correspondence for regular algebraic non-dihedral cuspidal automorphic representations of parallel weight two on $\GL_2(\mathbb{A}_F)$.
+
+\begin{maintheorem}\label{thm:C}
+Fix a finite list of weight-two systems, the $i$-th over a CM number field $F_i$ (the fields $F_i$ need not be distinct), and let $m_0\ge 1$. There is a set of rational primes of positive Dirichlet density from which we may choose any finite subset $\mathcal{P}$ with $|\mathcal{P}|\ge 2$. For elliptic curves alone, we may take all sufficiently large primes. Given $\mathcal{P}$, there exists an odd-degree totally real field $B/\mathbb{Q}$ as in Theorem~\ref{thm:A}, split completely at $\mathcal{P}$, with the following property. For each $i$ and every CM number field $U\supseteq F_i B$ satisfying
+\begin{equation}\label{eq:two-primes}
+  \#\{\ell \in \mathcal{P} : \ell \text{ is unramified in } U/\mathbb{Q}\} \ge 2,
+\end{equation}
+every symmetric power of the $i$-th system of degree $1\le m\le m_0$ has a strong realization over $U$ and over every further cyclic tower above $U$. We impose no further condition on $U$, and we may choose one $B$ simultaneously with Theorems~\ref{thm:A} and~\ref{thm:B}.
+\end{maintheorem}
+
+If we pick $|\mathcal{P}|=s+2$, then $U/F_i B$ may ramify above any $s$ rational primes, with no bound on $[U:F_i B]$ and no single pair required to work for all $U$. Ramification away from $\mathcal{P}$ is arbitrary.
+
+\begin{maintheorem}\label{thm:D}
+Fix a finite Galois extension $P/\mathbb{Q}$, an integer $d\ge 1$, and a finite set of rational primes. There exists an infinite totally real field $\Omega/\mathbb{Q}$ with the following properties:
+\begin{enumerate}
+\item Every finite subfield of $\Omega$ has odd degree over $\mathbb{Q}$. Every rational prime has finite local degree even in the normal closure of $\Omega$ over $\mathbb{Q}$, and infinitely many primes, including the prescribed finite set, split completely in $\Omega$.
+\item Every finite collection of data from Theorems~\ref{thm:A} and~\ref{thm:B} is satisfied by a single finite subfield $B\subset \Omega$ whose normal closure has Galois group $S_a$ of arbitrarily large degree $a$, with any prescribed finite splitting and avoidance. In particular, each totally real field $F$ has one finite threshold in $\Omega$ for its entire family of non-CM elliptic curves.
+\item For every CM field $F$, every weight-two system over $F$, every $m\ge 1$, and every bound $s\ge 0$, there exists a finite subfield $W_0\subset F\Omega$ containing $F$ such that the strong realization of the $m$-th symmetric power holds over every finite intermediate field $W$ of $F\Omega/W_0$ and over every further finite CM extension $U/W$ ramifying above at most $s$ rational primes.
+\item The field $\Omega$ is linearly disjoint over $\mathbb{Q}$ from the compositum $T_d(P)$ formed from $P$ by arbitrary finite iterations of solvable Galois extensions and finite Galois extensions whose group embeds in $\GL_d(k)$ for some finite field $k$. Thus adjoining $\Omega$ preserves the full joint adelic Galois image of all abelian varieties of dimension at most $d/2$ over $P$, and over every subfield of $T_d(P)$.
+\end{enumerate}
+\end{maintheorem}
+
+We may also accommodate any finite collection of data from Theorem~\ref{thm:C} at one finite level of $\Omega$ with a common set $\mathcal{P}$ for~\eqref{eq:two-primes}. Part~(3) covers curves defined over $F\Omega$ once we fix a model at a finite level. All automorphy statements refer to finite number fields. In a companion paper, we build on Theorems~\ref{thm:A}, \ref{thm:C}, and~\ref{thm:D} (via Remark~\ref{rem:stage-avoidance}) to construct nonnormal mixed-signature automorphy fields with prescribed solvable obstructions, completed Rankin--Selberg products, descended functional equations via central-character Brauer induction, and profinite joint Sato--Tate laws over CM fields.
+
+\subsection{Relation to earlier work and main ideas}\label{subsec:prior}
+
+Under residual hypotheses, Snowden~\cite[Theorems~5.1.1--5.1.2]{Sn} proved weight-two modularity over further totally real fields subject to linear disjointness from an auxiliary field. Allen et al.~\cite[Corollary~7.2.4]{ACC} proved similar persistence for a non-CM elliptic curve over $\mathbb{Q}$ and a finite set of symmetric powers, while~\cite[Proposition~7.2.3]{ACC} gave weight-zero even-rank witnesses with auxiliary disjointness. Thorne~\cite[Theorem~1]{Th} proved modularity for every elliptic curve over every finite layer of the cyclotomic $\mathbb{Z}_p$-extension of $\mathbb{Q}$; for related residual modularity results over arbitrary totally real fields, see~\cite[Theorem~1.1]{AKT}. Our tower $\Omega$ in Theorem~\ref{thm:D} has finite local degrees at every prime and accommodates arbitrary totally real and CM ground fields.
+
+We use four main ideas in the proofs of Theorems~\ref{thm:A}--\ref{thm:D}:
+\begin{enumerate}
+\item \emph{Complex-conjugation persistence.} For any finite totally real extension $W/F$ and any complex conjugation $c\in G_F$, every conjugate $\sigma c\sigma^{-1}$ lies in $G_W$. Hence the normal subgroup generated by products of pairs of conjugates of $\bar r(c)$ survives inside $\bar r(G_W)$ and over abelian extensions of $W$ (Lemma~\ref{lem:conj} and~\eqref{eq:sp-persist}). With $B=\mathbb{Q}$, we combine Lemma~\ref{lem:conj} with~\cite{FLHS} and~\cite{NT} to prove Theorem~\ref{thm:A}(1). Outside the finitely many $j$-invariants that arise from $F$-points of the $27$ modular curves of genus $>1$, every non-CM curve is permanently automorphic over every totally real or CM field $U\supseteq F$.
+\item \emph{Odd-degree Sylow-$2$ fixed fields.} Following Snowden's solvable local preparation and Sylow-$2$ passage to odd degree~\cite[\S 8.2 and proof of Prop.~9.4.1]{Sn} and Dieulefait's symmetric-group potential automorphy construction~\cite{Di}, we give a self-contained proof in Section~\ref{sec:sym-field} that produces a totally real $S_a$-extension $K/\mathbb{Q}$ solving finitely many local moduli problems, and we set $B=K^H$ for a Sylow $2$-subgroup $H\subset S_a$~\eqref{eq:sylow-field}.\footnote{Snowden's manuscript (arXiv:0905.4266, 26 May 2009) introduced solvable local preparation and the Sylow-$2$ passage to odd degree; Dieulefait's preprint (Hexagon~2611.01363v2, 29 November 2026) showed that totally real potential automorphy fields in~\cite{BLGGT} may be chosen Galois with group $S_N$ of arbitrarily large $N$, split at prescribed places and linearly disjoint from any finite extension, with only the sign quotient affecting residual images. Here we combine that odd-degree $S_a$ device with complex-conjugation persistence and two-prime unramifiedness to obtain one permanent field $B$ for the entire family over every totally real or CM overfield $U\supseteq FB$ with no disjointness condition, uniform even-rank lifting, and one universal tower $\Omega$.} Then $[B:\mathbb{Q}]$ is odd and $K$ is the normal closure of $B$, yet for every $U\supseteq B$ the extension $UK/U$ is Galois with $2$-group Galois group. Thus once we lift automorphy over a solvable Galois extension $V/U$, we descend it to $U$ across solvable steps alone (Figure~\ref{fig:mechanism}).
+\item \emph{Auxiliary rational curve witnesses and automatic CM disjointness.} For Theorem~\ref{thm:B}, we avoid auxiliary monomial representations (whose inducing fields could enter $U$). Instead, we pair $\bar r$ in a Dwork family~\cite{BLGHT} with $\Sym^{n-1}H^1(E_0,\mathbb{F}_q)$ for a rational curve $E_0$ with split multiplicative reduction at $q$ whose mod-$7$ modularity criterion holds over every totally real field. For Theorem~\ref{thm:C}, we choose an analogous auxiliary rational curve for each ordered pair $(p,q)$ of primes in $\mathcal{P}$, with good reduction at every prime of $\mathcal{P}$ and large residual image at $7$ and $p$, to supply the first witness. Whenever a CM field $U$ is unramified at $p$ and $q$, we deduce linear disjointness~\eqref{eq:unram-disjoint} automatically from~\cite[Lemma~7.1.8(2)]{ACC}, which removes the disjointness condition of~\cite[Theorem~7.1.11]{ACC}.
+\item \emph{Section exclusion for the universal tower.} In Theorem~\ref{thm:D}, we choose $N_j\ge \max(a,b)(d+1)$ for odd primes $a,b>d$. Then $A_{N_j}$ cannot occur as a section of any $\GL_d(k)$, so by Lemma~\ref{lem:sylow-disjoint} we conclude that $\Omega$ is linearly disjoint from $T_d(P)$.
+\end{enumerate}
+
+To keep the main text readable, we place routine local verifications, Bertini and monodromy proofs, transvection algebra, and local unramified CM models in Appendices~\ref{app:local}--\ref{app:cm-section}.
+
+\section{Transfer and lifting preliminaries}\label{sec:prelim}
+
+In this section, we record the local-global normalizations, the cyclic descent lemma, and the real-to-CM lifting proposition that we use in Sections~\ref{sec:thmA}--\ref{sec:tower}. We defer the detailed local verifications to Appendix~\ref{app:local}.
+
+\subsection{Local parameters and segment recovery}\label{subsec:params}
+
+We use geometric Frobenius elements, we write $\epsilon_\ell$ for the $\ell$-adic cyclotomic character of Hodge--Tate weight $-1$, and we write $q_v$ for the residue cardinality at a finite place $v$. For an elliptic curve $A/F$, we take $H^1_{\mathrm{et}}(A_{\overline{F}},\mathbb{Q}_\ell)$, which is dual to the covariant $\ell$-adic Tate module with determinant $\epsilon_\ell^{-1}$. At a good place $v$, the characteristic polynomial of geometric Frobenius is $X^2-a_v X+q_v$, and in unitary normalization we divide its roots by $\sqrt{q_v}$.
+
+We adopt the local Langlands correspondence $\rec$ of~\cite{HT,He}. At finite places, parameters are representations of $W_{F_v}\times\SL_2(\mathbb{C})$ with semisimple Weil action, and restriction acts on the Weil factor while fixing $\SL_2(\mathbb{C})$. The \emph{semisimplified Weil support} of a parameter is the semisimplification that we obtain by evaluating at
+\begin{equation}\label{eq:weil-diag}
+  \bigl(w,\;\diag(|w|^{1/2},|w|^{-1/2})\bigr), \qquad w\in W_{F_v}.
+\end{equation}
+For a regular algebraic cuspidal automorphic representation $\pi$ of $\GL_a(\mathbb{A}_F)$, we use the Tate normalization
+\begin{equation}\label{eq:tate-norm}
+  \rec_v\bigl(\pi_v |\det|_v^{(1-a)/2}\bigr).
+\end{equation}
+At $v\nmid\ell$, by~\cite[Theorem~1, p.~2]{Va} the semisimplified Weil support of~\eqref{eq:tate-norm} coincides with that of the associated Galois representation. We use~\cite[Theorem~2.1.1]{BLGGT} for associated polarized Galois representations and~\cite[Theorem~A]{HLTT} for Galois representations associated to general regular algebraic cuspidal automorphic representations over totally real or CM fields. At weight zero and rank $m+1$, the shift in~\eqref{eq:tate-norm} is $-m/2$ and the labelled Hodge--Tate weights are $0,1,\dots,m$. Matching at good places means matching outside a finite set, so by Chebotarev density and character uniqueness we identify the semisimplified Galois representations.
+
+\begin{lemma}[Recovering Zelevinsky segments]\label{lem:strings}
+In unitary normalization, a tempered local Langlands parameter at a finite place is determined uniquely by its semisimplified Weil support. Every generic unitary representation sharing that semisimplified Weil support has that exact Weil--Deligne parameter.
+\end{lemma}
+
+We prove Lemma~\ref{lem:strings} and record the archimedean parameter formulas for arbitrary Hilbert weights and complex places in Appendix~\ref{app:local}.
+
+\subsection{Cyclic base change and corrected descent}\label{subsec:descent}
+
+Prime cyclic base change~\cite[Ch.~III, Theorems~4.2 and~5.1]{AC} restricts local Langlands parameters with the local compatibilities of~\cite[I.7, p.~71]{AC}, \cite[Lemma~VII.2.6]{HT}, and~\cite[\S 3, Theorem~D(b)]{BH}. We use strong multiplicity one and isobaric uniqueness~\cite{JS}. Every cyclic tower refines into prime cyclic steps, and every solvable Galois extension is a cyclic tower by a composition series.
+
+\begin{lemma}\label{lem:descent}
+Suppose a rank-two local prescription over a number field $F$ admits a compatible Galois system with a member whose connected algebraic monodromy group contains $\SL_2$, and assume the prescribed good characteristic polynomials of Frobenius match that system.
+\begin{enumerate}
+\item Every cuspidal realization of a symmetric power $\Sym^m$ ($m\ge 1$) remains cuspidal with the restricted local parameters on every cyclic tower above $F$.
+\item Let $V/U$ be a solvable Galois extension where both $U$ and $V$ are totally real or CM. Suppose the symmetric power system is defined over $U$ with regular prescribed weights obtained by base change from $U$. If $\Sym^m$ has a regular algebraic cuspidal realization over $V$, then it has one over $U$ in the original arithmetic normalization. When the initial local prescription is tempered and the prescribed supports satisfy Section~\ref{subsec:params}, this realization over $U$ is strong.
+\end{enumerate}
+\end{lemma}
+
+When a polarization is required, we use~\cite[Lemma~2.2.2, p.~540]{BLGGT}, always in cases where restriction to the upper field stays irreducible. We give the proof of Lemma~\ref{lem:descent} in Appendix~\ref{app:local}.
+
+\subsection{A real-to-CM lifting step}\label{subsec:real-to-cm}
+
+Both Theorem~\ref{thm:A} and Theorem~\ref{thm:B} conclude with the following lifting and descent proposition.
+
+\begin{proposition}\label{prop:real-to-cm}
+Let $V$ be a totally real number field, let $n\ge 2$ be even, and let $p>2(n+1)$ be prime. Let $r\colon G_V\to \GSp_n(\overline{\mathbb{Q}}_p)$ be a finitely ramified, Hodge--Tate regular, symplectic representation with totally odd multiplier $\mu$ that is potentially diagonalizable at every place above $p$. Assume that:
+\begin{enumerate}
+\item the residual representation $\bar r$ is absolutely irreducible over every abelian extension of $V$; and
+\item there is a regular algebraic polarized cuspidal automorphic representation over $V$ with trivial automorphic polarization character, residual representation $\bar r$, and residual multiplier $\bar\mu$, which is either ordinary at $p$ or potentially diagonalizable of level potentially prime to $p$ in the sense of \cite[\S 2.1]{BLGGT}.
+\end{enumerate}
+Then $r$ is automorphic as a polarized representation over $V$. Moreover, if $V/U$ is a solvable Galois extension of totally real fields and $(r,\mu)$ descends to $U$, then $(r,\mu)$ is polarized automorphic over $U$.
+\end{proposition}
+
+In our applications, the witness has weight zero and Galois multiplier $\epsilon_p^{1-n}$. To prove Proposition~\ref{prop:real-to-cm}, we select a totally imaginary quadratic extension $Z/V$ that splits at every place above $p$ with $\zeta_p\notin Z$. We then base-change the witness to $Z$, apply~\cite[Theorem~4.2.1, p.~560]{BLGGT} over $Z$, and descend to $V$ and $U$ via~\cite[Lemma~2.2.2]{BLGGT}. We check all polarization signs and hypotheses in Appendix~\ref{app:local}.
+
+\section{Odd-degree symmetric point fields}\label{sec:sym-field}
+
+We now construct the single odd-degree totally real field $B/\mathbb{Q}$ whose normal closure $K$ supplies points on finitely many moduli varieties while $UK/U$ stays a $2$-group for every overfield $U\supseteq B$.
+
+\subsection{A symmetric point field}\label{subsec:sym-point}
+
+\begin{lemma}\label{lem:sym-field}
+Let $Z/\mathbb{Q}$ be a smooth, geometrically integral quasi-projective variety of positive dimension. At a finite set of rational places including $\infty$, we prescribe nonempty open subsets of $Z(\mathbb{Q}_v)$. Then for arbitrarily large integers $a$, there exist totally real Galois extensions $K/\mathbb{Q}$ with $\Gal(K/\mathbb{Q})\simeq S_a$, split completely at the prescribed finite places and linearly disjoint from any given finite extension of $\mathbb{Q}$, such that $Z(K)$ has a point in the prescribed open subset at every prolongation of each chosen place.
+\end{lemma}
+
+We prove Lemma~\ref{lem:sym-field} in Appendix~\ref{app:sym-field}. There we cut $Z$ to a smooth projective curve $C$ via Bertini~\cite[II.8.18]{Har}, apply Moret-Bailly~\cite{MB} in the form~\cite[Proposition~3.1.1]{BLGGT} to build a reduced rational divisor $D$ of degree $a>2g(C)+4$ supported in the prescribed opens, prove that $|D|$ has monodromy $S_a$ from $2$-transitivity and a double-root pencil, and specialize by Hilbert irreducibility with weak approximation~\cite[\S 3.5]{SeT}.
+
+\subsection{Local preparation and the \texorpdfstring{Sylow-$2$}{Sylow-2} odd-degree device}\label{subsec:sylow2}
+
+Suppose we have finitely many smooth, geometrically integral quasi-projective varieties $Y_i$ over number fields $F_i$, each of positive dimension with points over every real completion of $F_i$. At finitely many prescribed rational primes, points may exist only after finite local extensions. At each such prime, we choose a finite Galois extension of $\mathbb{Q}_q$ that contains all needed local extensions and their conjugates. When only unramified extensions of the $F_{i,v}$ are required at a prime unramified in all relevant $F_i$, an unramified extension of sufficiently divisible degree suffices. By~\cite[Lemma~A.2.1, p.~600]{BLGGT}, we realize these local completions at every prolongation in a totally real solvable Galois extension $L/\mathbb{Q}$, split at $\infty$. We may choose separate solvable fields $L$ for different varieties, so a ramified condition for one variety never affects an unramified preparation for another.
+
+We apply Lemma~\ref{lem:sym-field} to the product of Weil restrictions
+\begin{equation}\label{eq:weil-prod}
+  Z = \prod_i \Res_{F_i L/\mathbb{Q}}\bigl(Y_i \times_{F_i} F_i L\bigr).
+\end{equation}
+Over $\overline{\mathbb{Q}}$, $Z$ is a product over embeddings; hence $Z$ is smooth, geometrically integral, and of positive dimension. At each selected rational place, $Z(\mathbb{Q}_v)$ is the product of local points over all prolongations, where we impose the required open subsets (including all real embeddings). We include the normal closures of all prepared fields $F_i L$ in the avoidance field of Lemma~\ref{lem:sym-field}; thus every tensor product $F_i L\otimes_{\mathbb{Q}} K$ is a field. We obtain points of every $Y_i$ over $F_i LK$ that satisfy every local condition. When no geometric condition is present, we take $Z=\mathbb{A}^1$.
+
+For $a\ge 5$, we choose a Sylow $2$-subgroup $H\subset S_a=\Gal(K/\mathbb{Q})$ and define
+\begin{equation}\label{eq:sylow-field}
+  B = K^H.
+\end{equation}
+Then $[B:\mathbb{Q}]=[S_a:H]$ is odd and $B$ is totally real. We need to pass from $K$ to the Sylow-$2$ fixed field $B=K^H$ for Theorem~\ref{thm:D}. Indeed, although $K$ itself would already give permanence, its quadratic sign subfield $K^{A_a}$ is solvable and would break both odd degree and linear disjointness from $T_d(P)$. Since $a\ge 5$, the alternating group $A_a$ is the unique minimal normal subgroup of $S_a$, and $A_a\not\subseteq H$. Hence the normal core of $H$ in $S_a$ is trivial, and $K$ is the normal closure of $B$ over $\mathbb{Q}$.
+
+For \emph{every} number field $U\supseteq B$, the extension $UK/U$ is Galois with Galois group
+\begin{equation}\label{eq:uk-2group}
+  \Gal(UK/U) \hookrightarrow \Gal(K/B) = H.
+\end{equation}
+Since $H$ is a finite $2$-group, every subgroup of $H$ is a $2$-group and therefore solvable. When we adjoin $K$ to $U$, we always take a solvable Galois step, even though $\Gal(K/\mathbb{Q})\simeq S_a$ is nonsolvable (compare~\cite[\S 9.4]{Sn} and~\cite{Di} for the odd-degree Sylow-$2$ and $S_a$ potential automorphy field strategy). In Figure~\ref{fig:mechanism}, we summarize how automorphy lifted on $V=UF'LK$ descends back to $U$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig2_permanence_mechanism.pdf}
+\caption{Field lattice for the permanence mechanism of Theorems~\ref{thm:A} and~\ref{thm:B}. For any totally real field $U\supseteq FB$, adjoining the normal closure $K$ of $B=K^H$ yields a $2$-group extension $UK/U$, so $V=UF'LK$ is solvable Galois over $U$ (for Theorem~\ref{thm:B}, replace $F'$ by the abelian extension $F_*=F'\mathbb{Q}(\zeta_N)^+$). Complex conjugations persist in $G_V$ (Lemma~\ref{lem:conj} and~\eqref{eq:sp-persist}), allowing automorphy lifting on $V$ and solvable descent to $U$. CM overfields $U$ in Theorem~\ref{thm:A} follow from $U^+$ by quadratic base change; Theorem~\ref{thm:C} uses the two-prime argument of Section~\ref{sec:cm}.}
+\label{fig:mechanism}
+\end{figure}
+
+\subsection{Auxiliary rational elliptic curves}\label{subsec:aux-curves}
+
+To supply witnesses that are modular over every totally real field, we use the following lemma, proved in Appendix~\ref{app:sym-field} via simultaneous congruences in the Legendre family $y^2=x(x-1)(x-\lambda)$.
+
+\begin{lemma}\label{lem:aux-curve}
+Let $\mathcal{L}$ and $\mathcal{S}$ be finite sets of odd primes (possibly intersecting), and let $q\equiv 1\pmod 4$ be a prime outside $\mathcal{S}$ (possibly in $\mathcal{L}$, if prescribed). There exists a non-CM elliptic curve $E_0/\mathbb{Q}$ with good reduction at every prime in $\mathcal{S}$, split multiplicative reduction at $q$ when specified, and residual image
+\begin{equation}\label{eq:aux-sl2}
+  \bar\rho_{E_0,\ell}(G_{\mathbb{Q}}) \supseteq \SL_2(\mathbb{F}_\ell) \qquad \text{for every } \ell\in\mathcal{L}.
+\end{equation}
+\end{lemma}
+
+\section{Permanent automorphy over totally real fields}\label{sec:thmA}
+
+We prove Theorem~\ref{thm:A}. The main observation is that complex conjugations lie inside $G_W$ for every finite totally real extension $W/F$, which preserves large residual images with no disjointness hypothesis.
+
+\subsection{Complex conjugations and the finite exceptional locus}\label{subsec:conj}
+
+We fix a totally real number field $F$ and one real embedding $F\hookrightarrow\mathbb{R}\subset\mathbb{C}$, with complex conjugation $c\in G_F$. Let $W/F$ be \emph{any} finite totally real extension, not assumed normal. For every $\sigma\in G_F$ and every $x\in W$, the conjugate $\sigma^{-1}(x)$ lies in a totally real field and is therefore real in $\mathbb{C}$. Thus $c(\sigma^{-1}(x))=\sigma^{-1}(x)$, so we have
+\begin{equation}\label{eq:conj-in-gw}
+  \sigma c \sigma^{-1} \in G_W \qquad \text{for every } \sigma\in G_F.
+\end{equation}
+This inclusion even holds in the normal closure of $W$, though we apply~\eqref{eq:conj-in-gw} directly to $G_W$ and never descend from the normal closure.
+
+\begin{lemma}\label{lem:conj}
+Let $F$ be a totally real number field, let $p$ be an odd prime, and let $\bar r\colon G_F\to \GL_2(\mathbb{F}_p)$ be a continuous representation with image $G=\bar r(G_F)$ such that $s=\bar r(c)$ has eigenvalues $1$ and $-1$. Then for every finite totally real extension $W/F$:
+\begin{enumerate}
+\item If $G$ lies in neither a Borel subgroup nor a split or nonsplit Cartan normalizer of $\GL_2(\mathbb{F}_p)$, then $\bar r|_{G_{W(\zeta_p)}}$ is absolutely irreducible.
+\item If $G\supseteq \SL_2(\mathbb{F}_p)$, then $\bar r(G_W)\supseteq \SL_2(\mathbb{F}_p)$. For $p\ge 5$, this inclusion still holds over every finite abelian extension of $W$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:conj-in-gw}, every conjugate $\sigma c\sigma^{-1}$ lies in $G_W$ and inverts roots of unity, so products of two conjugates fix $\zeta_p$. Hence $\bar r(G_{W(\zeta_p)})$ contains the normal subgroup
+\begin{equation}\label{eq:normal-conj}
+  N = \langle (g s g^{-1})(h s h^{-1}) : g,h\in G \rangle \trianglelefteq G.
+\end{equation}
+For~(1), suppose $N$ is reducible over $\overline{\mathbb{F}}_p$. If $N$ fixes a unique geometric line, then that line is $G$-stable and $\mathbb{F}_p$-rational; hence $G$ lies in a Borel subgroup. If $N$ fixes exactly two geometric lines, then their unordered pair is $G$-stable and $\mathbb{F}_p$-rational; hence $G$ lies in a split or nonsplit Cartan normalizer. If $N$ fixes at least three lines, then every element of $N$ is scalar. Every conjugate of $s$ is then projectively equal to $s$, so $G$ preserves the eigenline pair of $s$, again a Cartan normalizer. Thus we have proved~(1).
+
+For~(2), we choose an eigenbasis of $s=\diag(1,-1)$. Conjugation by $s$ negates the parameter of each elementary root subgroup $u_\pm(t)$ of $\SL_2(\mathbb{F}_p)$, so we obtain
+\begin{equation}\label{eq:root-comm}
+  [u_\pm(t),\,s] = u_\pm(t)\,s\,u_\pm(t)^{-1} s^{-1} = u_\pm(2t) \in N.
+\end{equation}
+Since $p$ is odd, $N$ contains both full root subgroups, which generate $\SL_2(\mathbb{F}_p)$. For $p\ge 5$, $\SL_2(\mathbb{F}_p)$ is perfect; hence it persists over every finite abelian extension of $W$.
+\end{proof}
+
+For any non-CM elliptic curve $E/F$ and $p\in\{3,5,7\}$, by the Weil pairing we know that $\bar\rho_{E,p}(c)$ has eigenvalues $1$ and $-1$. By~\cite[Theorems~3 and~4]{FLHS}, $E$ is modular over a totally real field $W\supseteq F$ whenever $\bar\rho_{E,p}|_{G_{W(\zeta_p)}}$ is absolutely irreducible for at least one $p\in\{3,5,7\}$. By Lemma~\ref{lem:conj}(1), if even one of the three original images over $F$ avoids the Borel and Cartan normalizers, then $E$ is modular over \emph{every} finite totally real field $W/F$. By~\cite[Theorem~A]{NT} and Lemma~\ref{lem:descent}, we then obtain strong realizations of all symmetric powers $\Sym^m$ ($m\ge 1$) over every totally real or CM field $U\supseteq F$ with $B=\mathbb{Q}$.
+
+Only curves $E/F$ whose mod-$3$, mod-$5$, and mod-$7$ images all lie in Borel or Cartan normalizers remain. Away from $j=0,1728$ (which are CM), these simultaneous level structures produce $F$-points on the $27$ modular curves of~\cite[(1), \S 8]{FLHS}. Since each of these $27$ curves has genus at least~$2$, by Faltings's theorem~\cite{Fa} there are only finitely many exceptional $j$-invariants over $F$. Thus we have proved Theorem~\ref{thm:A}(1), with the exceptional set formed by the $j$-images of noncuspidal $F$-points on those $27$ curves. By quadratic twisting, we need only treat one model per exceptional non-CM $j$-invariant.
+
+\subsection{Residual primes and the paired elliptic witness}\label{subsec:ell-witness}
+
+For each exceptional non-CM elliptic curve over $F$, we apply Serre's open image theorem~\cite{Se72} to pick a prime $p>7$, unramified in $F$ and of good reduction, with $\bar\rho_{E,p}(G_F)\supseteq \SL_2(\mathbb{F}_p)$. Potential diagonalizability above $p$ holds by~\cite[Lemma~1.4.3(2), p.~533]{BLGGT}. For each specified non-CM regular algebraic Hilbert cusp form on $\GL_2(\mathbb{A}_F)$ in Theorem~\ref{thm:A}(2), we prove in Appendix~\ref{app:local} (by~\cite[Theorem~2.1.1]{BLGGT}, \cite[Ch.~III, Theorem~4.2 and \S 6]{AC}, and~\cite[Lemma~7.1.3]{ACC}) that its rank-two compatible system has totally odd determinant, is irreducible on every open subgroup with connected monodromy containing $\SL_2$, and admits a prime $p>7$, unramified in $F$ and away from the level with all labelled weight gaps at most $p-2$, at which it has a stable $\mathbb{Z}_p$-lattice, residual image containing $\SL_2(\mathbb{F}_p)$, crystallinity, and potential diagonalizability. We pick a separate prime $p$ for each form as needed.
+
+We fix one such two-dimensional representation $r$ with determinant $\mu$ and prime $p>7$. Let $F'/F$ be the cyclic extension cut out by $\bar\mu\bar\epsilon_p$. Since $\bar\mu$ and $\bar\epsilon_p$ both equal $-1$ at every real place, $F'$ is totally real. Over $F'$, the dual $\bar r^\vee$ has determinant $\bar\epsilon_p$ and carries a perfect alternating pairing into $\mu_p$. By Lemma~\ref{lem:aux-curve}, we choose a rational elliptic curve $E_0/\mathbb{Q}$ with $\bar\rho_{E_0,7}(G_{\mathbb{Q}})\supseteq \SL_2(\mathbb{F}_7)$. We seek an elliptic curve $D$ with symplectic isomorphisms
+\begin{equation}\label{eq:paired-7p}
+  D[p] \simeq \bar r^\vee, \qquad D[7] \simeq E_0[7].
+\end{equation}
+The moduli space for~\eqref{eq:paired-7p} over $F'$ is the paired twist of the full modular curve of level $7p$~\cite[Ch.~1--2]{DS}, \cite[\S 7.2.5, p.~1104]{ACC}. In characteristic zero, it is a smooth curve. Over $\overline{\mathbb{Q}}$, it is connected since $\SL_2(\mathbb{Z})\twoheadrightarrow \SL_2(\mathbb{Z}/7p\mathbb{Z})$ acts transitively on paired bases, and level $7p\ge 3$ rules out nontrivial automorphisms.
+
+At every real completion of $F'$, two involutions of determinant $-1$ are symplectically conjugate in paired eigenbases; hence real points exist. At every place above $p$, we prescribe \emph{good ordinary reduction} of $D$. Locally, we start from any good ordinary elliptic curve and pass to a finite local extension that trivializes both $p$- and $7$-torsion modules; thus we obtain paired isomorphisms~\eqref{eq:paired-7p}, and the good ordinary locus is open in the smooth Weierstrass deformation space. At any further chosen finite primes, points exist over finite local extensions. We apply Section~\ref{subsec:sylow2} with a totally real solvable Galois field $L/\mathbb{Q}$ (chosen separately from the CM preparations of Section~\ref{sec:cm}) and Lemma~\ref{lem:sym-field} to the product of Weil restrictions from all $F'L$. Thus we obtain $K$, $B=K^H$ as in~\eqref{eq:sylow-field}, and curves $D$ over $F'LK$ that satisfy~\eqref{eq:paired-7p} with good ordinary reduction above $p$.
+
+\subsection{Proof of Theorem A}\label{subsec:proof-thmA}
+
+Let $U\supseteq FB$ be any totally real number field, and we set $V=UF'LK$. Since $UF'/U$ is cyclic, $UL/U$ is solvable Galois, and $UK/U$ is a $2$-group by~\eqref{eq:uk-2group}, the composite $V/U$ is solvable Galois.
+
+Over $V$, we combine~\eqref{eq:paired-7p} with Lemma~\ref{lem:conj}(2) for $E_0/\mathbb{Q}$ to obtain $\bar\rho_{D,7}(G_{V(\zeta_7)})\supseteq \SL_2(\mathbb{F}_7)$. By~\cite[Theorem~4]{FLHS}, $D$ is modular over $V$, so we obtain a parallel weight-two Hilbert cusp form whose associated $p$-adic Galois representation matches $H^1_{\mathrm{et}}(D_{\overline{V}},\mathbb{Q}_p)$ by Chebotarev density. Its residual representation is $\bar r|_{G_V}$, its multiplier $\epsilon_p^{-1}$ reduces to $\bar\mu|_{G_V}$, and it is unramified above $p$ by comparison at an auxiliary coefficient prime~\cite[Theorem~2.1.1(2)]{BLGGT}. Since $D$ has good ordinary reduction above $p$, its ordinary filtration has $1$-dimensional graded pieces; hence by~\cite[Lemma~1.4.3(1)]{BLGGT} it is potentially diagonalizable.
+
+By Lemma~\ref{lem:conj}(2), $\bar r|_{G_V}$ is absolutely irreducible over every abelian extension of $V$, and $r|_{G_V}$ is potentially diagonalizable by~\cite[\S 1.4]{BLGGT}. By Proposition~\ref{prop:real-to-cm}, we therefore deduce polarized automorphy of $r$ over $V$ and, by solvable descent, over $U$ with the prescribed labelled weights. We use no Fontaine--Laffaille bound on the ramification of $V$ above $p$. From irreducibility on open subgroups (\cite{Se72} or Appendix~\ref{app:local}), we know that the resulting Hilbert cusp form is non-CM, and by quadratic twisting we handle all models of each exceptional $j$-invariant.
+
+Over $U$, we apply Newton--Thorne~\cite[Theorem~A]{NT} to each resulting non-CM regular algebraic Hilbert cusp form. Since its archimedean component is essentially square-integrable, by~\cite[Theorem~A]{NT} we obtain a cuspidal automorphic representation of $\GL_{m+1}(\mathbb{A}_U)$ with the symmetric Weil--Deligne parameter at every place for every $m\ge 1$. Moreover, the unitary local parameters of the rank-two representation are tempered. Indeed, if a local component had a nonzero real center $b$, then its $m$-th symmetric transfer would carry an exponent $mb$, which contradicts the strict generic unitary bound
+\begin{equation}\label{eq:temp-bound}
+  |mb| < \frac{1}{2}
+\end{equation}
+of~\cite{Tad,BH,BB} for sufficiently large $m$ (for elliptic curves, temperedness also follows from the Weil bound and Tate uniformization~\cite[Ch.~V]{SilA}, \cite[\S\S 14--15]{Ro}). By~\eqref{eq:tate-norm}, Chebotarev density at good places across coefficient primes, and Lemma~\ref{lem:strings}, we verify that the local parameters agree at every finite and archimedean place.
+
+When $U\supseteq FB$ is a CM field, its maximal totally real subfield $U^+$ contains $FB$. We apply the totally real case to $U^+$ and perform quadratic base change via Lemma~\ref{lem:descent}(1) to obtain strong realizations over $U$ and over every cyclic tower above $U$. We obtain part~(3) by including finitely many ground fields, splitting primes, avoidance fields, and arbitrarily large $a$ in Lemma~\ref{lem:sym-field}. Thus we have proved Theorem~\ref{thm:A}. \qed
+
+\section{Uniform lifting in arbitrary even rank}\label{sec:thmB}
+
+We prove Theorem~\ref{thm:B}. Here we fix no characteristic-zero lift over $F$; we choose $B$ from the residual data~\eqref{eq:res-symp} alone and lift an auxiliary motive at a second prime $q\ne p$ inside a paired Dwork Calabi--Yau family.
+
+\subsection{Persistence of large symplectic image}\label{subsec:sp-persist}
+
+We fix a complex conjugation $c\in G_F$. Since $\bar r(c)$ is a symplectic involution of multiplier $-1$, its $+1$ and $-1$ eigenspaces are complementary Lagrangians in perfect duality. In paired bases, we have $\bar r(c)=\diag(I,-I)$. Conjugation by $\bar r(c)$ sends every upper-triangular symplectic unipotent matrix
+\begin{equation}\label{eq:symp-unip}
+  u(C) = \begin{pmatrix} I & C \\ 0 & I \end{pmatrix}, \qquad C = C^t,
+\end{equation}
+to $u(-C)$. By~\eqref{eq:conj-in-gw}, for every finite totally real $W/F$, the normal subgroup $N\subseteq \bar r(G_W)$ generated by products of pairs of $\bar r(G_F)$-conjugates of $\bar r(c)$ is normalized by $\Sp_n(k)$. Since $p>2(n+1)$ is odd, we form the commutator
+\begin{equation}\label{eq:symp-comm}
+  [u(C),\,\bar r(c)] = u(2C) \in N
+\end{equation}
+and deduce that every $u(C)$ lies in $N$. By symplectic change of basis, $N$ contains every symplectic transvection $T_{v,a}(x) = x + a\langle x,v\rangle v$.
+
+In Appendix~\ref{app:symplectic}, we verify by elementary linear algebra that symplectic transvections generate $\Sp_n(k)$, that $\Sp_n(k)$ is perfect for $|k|>3$, and that its natural $k$-module is absolutely irreducible. Therefore, for every finite totally real extension $W/F$,
+\begin{equation}\label{eq:sp-persist}
+  \bar r(G_W) \supseteq \Sp_n(k), \qquad \text{even after any finite abelian extension of } W.
+\end{equation}
+Let $F'/F$ be the cyclic extension cut out by $\bar\mu\bar\epsilon_p^{n-1}$. Since $n$ is even, both $\bar\mu$ and $\bar\epsilon_p^{n-1}$ equal $-1$ at every real place, so $F'$ is totally real. Over $F'$, the multiplier of $\bar r$ is $\bar\epsilon_p^{1-n}$ while~\eqref{eq:sp-persist} still holds. Moreover, by transvection generation we know that the subgroup of $\bar r(G_W)$ generated by $p$-Sylow subgroups contains $\Sp_n(k)$, so its maximal constituent dimension is $n$.
+
+\subsection{The auxiliary residual representation and paired Dwork cover}\label{subsec:dwork}
+
+In classical potential automorphy~\cite{BLGGT}, one uses an induced monomial representation as the auxiliary residual witness. Here an arbitrary overfield $U\supseteq FB$ could absorb the inducing field and break irreducibility. Instead, we build an auxiliary symmetric-power witness from a rational elliptic curve whose residual image persists over every totally real extension by Lemma~\ref{lem:conj}. We pick an odd integer $N>n+1$, prime to $p$, such that the residue field at a place $\lambda\mid p$ of $\mathbb{Q}(\zeta_N)^+$ contains $k$; we obtain $N$ from~\cite[Lemma~6.1, p.~65]{BLGHT} applied with $2[k:\mathbb{F}_p]$ while avoiding primes $\le n+1$. We set $F_*=F'\mathbb{Q}(\zeta_N)^+$, choose a prime $q>\max(7,2(n+1))$ with $q\ne p$ and $q\equiv 1\pmod{4N}$, and fix a place $\lambda'\mid q$ of $\mathbb{Q}(\zeta_N)^+$, whose residue field is $\mathbb{F}_q$.
+
+By Lemma~\ref{lem:aux-curve}, we choose an elliptic curve $E_0/\mathbb{Q}$ with $\bar\rho_{E_0,7}(G_{\mathbb{Q}})\supseteq \SL_2(\mathbb{F}_7)$, $\bar\rho_{E_0,q}(G_{\mathbb{Q}})\supseteq \SL_2(\mathbb{F}_q)$, and split multiplicative reduction at $q$. We define
+\begin{equation}\label{eq:aux-sym}
+  \bar s = \Sym^{n-1} H^1_{\mathrm{et}}(E_{0,\overline{\mathbb{Q}}},\mathbb{F}_q).
+\end{equation}
+Since $n-1$ is odd and $(n-1)!$ is invertible in $\mathbb{F}_q$, the cup product defines a perfect alternating pairing on $\bar s$ with multiplier $\bar\epsilon_q^{1-n}$.
+
+\begin{lemma}\label{lem:aux-sym}
+For every finite totally real field $V$, the restriction $\bar s|_{G_{V(\zeta_q)}}$ is absolutely irreducible with adequate image. Over $V$, $\bar s|_{G_V}$ is ordinarily automorphic at $q$ with residual multiplier $\bar\epsilon_q^{1-n}$, realized by a self-dual weight-zero cuspidal representation that is Steinberg at every place above $q$.
+\end{lemma}
+
+We prove Lemma~\ref{lem:aux-sym} in Appendix~\ref{app:symplectic}, where we combine Lemma~\ref{lem:conj}, root-group interpolation on $\Sym^{n-1}$, \cite[Proposition~2.1.2]{BLGGT}, \cite[Theorem~4]{FLHS}, and~\cite[Theorem~A]{NT}.
+
+We now use the Dwork Calabi--Yau family of~\cite[\S 4, pp.~52--54]{BLGHT} over $\mathbb{P}^1\setminus(\{\infty\}\cup\mu_N)$,
+\begin{equation}\label{eq:dwork-family}
+  X_1^N + \cdots + X_N^N = N t X_1 \cdots X_N.
+\end{equation}
+For a coefficient place $\nu\nmid 2N$ of $\mathbb{Q}(\zeta_N)^+$, we write $\mathcal{V}_\nu = V_\nu((N-1-n)/2)$ for the rank-$n$ summand of relative middle cohomology in~\cite[\S 4]{BLGHT}, with its perfect alternating pairing into the $(1-n)$-st Tate twist. We let $W$ be the module over the product of the residue fields at $\lambda$ and $\lambda'$ with components $\bar r|_{G_{F_*}}$ (extended to the residue field at $\lambda$) and $\bar s|_{G_{F_*}}$. We take the finite \'etale cover over $F_*$ that parametrizes pairing-preserving isomorphisms
+\begin{equation}\label{eq:paired-dwork}
+  W \xrightarrow{\ \sim\ } \mathcal{V}[\lambda\lambda'],
+\end{equation}
+where we require preservation of the alternating pairings as in~\cite[p.~549]{BLGGT}. Since $\lambda$ and $\lambda'$ have distinct residue characteristics, by~\cite[Proposition~4.2(1), p.~54]{BLGHT} (with that correction) we verify that~\eqref{eq:paired-dwork} is smooth and geometrically integral.
+
+At every real place of $F_*$, both sides of~\eqref{eq:paired-dwork} split into paired $+1$ and $-1$ eigenspaces for complex conjugation; hence we have real points above every real $t\notin \mu_N$. We prescribe
+\begin{equation}\label{eq:dwork-vals}
+  v(t) < 0 \quad \text{for all } v\mid p, \qquad v(t) > 0 \quad \text{for all } v\mid q.
+\end{equation}
+Over finite local extensions at $p$, $q$, and any additional split primes, the fibre of~\eqref{eq:paired-dwork} over such parameters is nonempty. We apply Section~\ref{subsec:sylow2} to the Weil restriction from $F_* L$ (together with all simultaneous data from Theorem~\ref{thm:A}), and we obtain $K$, $B=K^H$, and a point $t$ of~\eqref{eq:paired-dwork} over $F_* LK$ that satisfies~\eqref{eq:dwork-vals} at every place above $p$ and $q$.
+
+\subsection{Lift at \texorpdfstring{$q$}{q}, Steinberg ordinarity at \texorpdfstring{$p$}{p}, and proof of Theorem B}\label{subsec:proof-thmB}
+
+Let $U\supseteq FB$ be any totally real number field, and we set $V=UF_* LK$. Since $F_*/F$ is abelian, $L/\mathbb{Q}$ is solvable Galois, and $UK/U$ is a $2$-group by~\eqref{eq:uk-2group}, the extension $V/U$ is solvable Galois. With the specialized parameter $t$, we work directly over $V$:
+\begin{enumerate}
+\item \emph{Ordinarity at $q$.} The representation $\mathcal{V}_{\lambda',t}$ of $G_V$ carries an alternating polarization of multiplier $\epsilon_q^{1-n}$ and is finitely ramified by smooth proper base change. Since $q\equiv 1\pmod N$ and $v(t)>0$ at every $q$-adic place, by~\cite[Lemma~5.3(1)--(3), pp.~62--63]{BLGHT} (which allows arbitrary finite local ground extensions) we verify that $\mathcal{V}_{\lambda',t}$ is crystalline ordinary at every place above $q$ with labelled Hodge--Tate weights $0,1,\dots,n-1$.
+\item \emph{Automorphy lifting at $q$.} By~\eqref{eq:paired-dwork}, we have $\overline{\mathcal{V}}_{\lambda',t}\simeq \bar s|_{G_V}$. By Lemma~\ref{lem:aux-sym}, we have absolute irreducibility, adequacy over $V(\zeta_q)$, and ordinary residual automorphy with multiplier $\bar\epsilon_q^{1-n}$. Also $\zeta_q\notin V$ since $V$ is totally real. By~\cite[Theorem~2.4.1, p.~544]{BLGGT}, we obtain a regular algebraic polarized weight-zero cuspidal automorphic representation $\Pi$ of $\GL_n(\mathbb{A}_V)$, ordinary and of level prime to $q$, with associated $q$-adic Galois representation $\mathcal{V}_{\lambda',t}$ and trivial automorphic polarization character.
+\item \emph{Steinberg ordinarity at $p$.} At each $v\mid p$ of $V$, from $v(t)<0$ and~\cite[Lemma~5.1(2), p.~60]{BLGHT} we obtain a single unipotent monodromy Jordan block of size $n$ in $\mathcal{V}_{\lambda',t}$. When we multiply a nilpotent Jordan block $N_n$ in characteristic zero by a nonzero ramification index $e$, we preserve its nilpotency index $n$ and $1$-dimensional kernel; hence that single block persists on $V$. By~\cite[Theorem~2.1.1(2)]{BLGGT}, $\Pi_v$ is an unramified twist of Steinberg. Since $\Pi$ is self-dual, the $n$-th power of that scalar twist is a central character value of finite order, hence a $p$-adic unit. From weight zero and the Steinberg local components, we deduce that $\Pi$ is ordinary at $p$~\cite[pp.~537, 549--550]{BLGGT}.
+\item \emph{Compatibility at $p$.} We choose isomorphisms at $\lambda'$ and $\lambda$ that induce the same complex embedding of $\mathbb{Q}(\zeta_N)^+$, and we compare good Frobenius polynomials of $\mathcal{V}_{\lambda',t}$ and $\mathcal{V}_{\lambda,t}$ by the trace formula for the correspondence projector in middle degree~\cite[\S 4]{BLGHT}, \cite[Theorem~3.1.2, pp.~549--550]{BLGGT}. By Chebotarev density, the semisimplified $p$-adic Galois representation associated to $\Pi$ agrees with $\mathcal{V}_{\lambda,t}$. When we reduce modulo $\lambda$ and use~\eqref{eq:paired-dwork} and~\eqref{eq:sp-persist}, we recover the absolutely irreducible representation $\bar r|_{G_V}$ with multiplier $\bar\epsilon_p^{1-n}=\bar\mu|_{G_V}$.
+\end{enumerate}
+
+Now let $r$ be \emph{any} symplectic lift of $\bar r|_{G_U}$ as in Theorem~\ref{thm:B}. By~\eqref{eq:sp-persist}, $\bar r|_{G_V}$ is absolutely irreducible over every abelian extension of $V$, and $\Pi$ is an ordinary polarized cuspidal witness over $V$ that matches $(\bar r|_{G_V},\bar\mu|_{G_V})$. We apply Proposition~\ref{prop:real-to-cm} (where we choose $Z/V$ split above $p$ so that the Steinberg components persist), and we conclude that $r$ is polarized automorphic over $V$ and descends to $U$. Neither $K$ nor $t$ depended on $r$, and we never used nonsolvable base change for $\Pi$. Thus we have proved Theorem~\ref{thm:B}. \qed
+
+
+\section{Two-prime stability over CM fields}\label{sec:cm}
+
+We prove Theorem~\ref{thm:C}. Over CM fields, we drop polarization and replace the auxiliary linear disjointness hypothesis of~\cite[Theorem~7.1.11]{ACC} by requiring any two primes of a prescribed finite set $\mathcal{P}$ to stay unramified in $U/\mathbb{Q}$. We carry out a two-step automorphy lift $\Sym^m H^1(E_0)\xrightarrow{p}\Sym^m H^1(D)\xrightarrow{q}\Sym^m R'$ (Section~\ref{subsec:proof-thmC}), where the unramifiedness of $U$ at the chosen surviving pair $(p,q)$ gives linear disjointness~\eqref{eq:unram-disjoint} automatically via~\cite[Lemma~7.1.8(2)]{ACC}.
+
+\subsection{Weight-two systems and prime selection}\label{subsec:cm-primes}
+
+We use the framework of~\cite[\S 7.1, pp.~1084--1086]{ACC}. A weight-two system $R$ over a CM field $F$ is a strongly irreducible, very weakly compatible rank-two system of semisimple Galois representations that share algebraic Frobenius polynomials off the exceptional places and coefficient characteristic, are crystalline with labelled Hodge--Tate weights $\{0,1\}$ on a density-one set of rational primes, have Hodge--Tate determinant at every coefficient place, and come with a complex embedding of the coefficient field.
+
+At a coefficient prime from the density-one set where $R$ is irreducible and regular, we check that this rank-two representation stays irreducible on every open subgroup of $G_F$. Two equal lines contradict the distinct Hodge--Tate weights $\{0,1\}$, whereas two exchanged lines produce a quadratic self-twist that contradicts strong irreducibility over the fixed quadratic field. Hence the connected derived algebraic image contains $\SL_2$, every symmetric power $\Sym^m R$ is irreducible on open subgroups, and we may apply corrected cyclic descent (Lemma~\ref{lem:descent}(2)).
+
+By~\cite[\S 7.2.5, p.~1103]{ACC}, the determinant of $R$ equals $\epsilon^{-1}\psi$ for a finite-order character $\psi$. The obstruction to writing $\psi=\phi^2$ lies in the $2$-torsion Brauer group and has finite support. At each rational prime $t$ below that support, we apply~\cite[Lemma~A.2.1]{BLGGT} to choose a totally real solvable Galois extension $L_0/\mathbb{Q}$ whose local extension at $t$ is unramified of degree divisible by $2[F_v:\mathbb{Q}_t]$ for every supporting place $v\mid t$. Then the relative local degree of $F'=FL_0$ over $F_v$ is even at every supporting place; hence every local invariant vanishes by Brauer--Hasse--Noether~\cite{AT} (as $F$ has no real places). Hence we have $\psi|_{G_{F'}}=\phi^2$ for a finite character $\phi$ whose order divides twice the order of $\psi$. We enlarge the coefficient field to include the values of $\phi$ and set
+\begin{equation}\label{eq:cm-twist}
+  R' = R|_{G_{F'}} \otimes \phi^{-1}, \qquad \det R' = \epsilon^{-1}.
+\end{equation}
+For an elliptic curve, we take $L_0=\mathbb{Q}$, $F'=F$, and $\phi=1$.
+
+Given a finite list of weight-two systems on CM fields $F_i$ and a bound $m_0\ge 1$, we pick rational primes $\ell$ that satisfy three requirements simultaneously for all systems:
+\begin{enumerate}
+\item $\ell > \max\bigl(7,\,2m_0+3,\,(m_0+1)^2\bigr)$, and $\ell$ is unramified in every $F_i'$ and outside all exceptional sets and the ramification of each $\phi_i$;
+\item each $R_i'$ is crystalline at $\ell$ with labelled weights $\{0,1\}$ and admits a $\mathbb{Z}_\ell$-lattice whose residual image contains $\SL_2(\mathbb{F}_\ell)$ even over the normal closure of $F_i'$;
+\item for abstract systems, $\ell$ splits completely in the enlarged coefficient fields of \cite[Lemma 7.1.3]{ACC} and in the normal closures of all $F_i'$.
+\end{enumerate}
+By~\cite[Lemma~7.1.3]{ACC} and Chebotarev density~\cite{Neu}, we know that these conditions hold on a set of rational primes of positive Dirichlet density, which still has positive density after we intersect with complete splitting in any further fixed number field. For elliptic curves alone, we omit condition~(3), and by~\cite{Se72} all sufficiently large primes qualify.
+
+We choose any finite subset $\mathcal{P}$ of this prime set with $|\mathcal{P}|\ge 2$. For each ordered pair $(p,q)$ of distinct primes in $\mathcal{P}$, by Lemma~\ref{lem:aux-curve} we obtain a rational elliptic curve $E_0/\mathbb{Q}$ with good reduction at all primes in $\mathcal{P}$ and $\bar\rho_{E_0,\ell}(G_{\mathbb{Q}})\supseteq \SL_2(\mathbb{F}_\ell)$ for $\ell\in\{7,p\}$. By Lemma~\ref{lem:conj}, \cite{FLHS}, \cite{NT}, and Lemma~\ref{lem:descent}(1), we deduce that every symmetric power $\Sym^m H^1(E_0)$ ($m\ge 1$) has a strong realization over every totally real or CM field.
+
+For each system $R'$ over $F'$ and each ordered pair $(p,q)$ in $\mathcal{P}$, we fix a place above $q$ of the prepared coefficient field and write $\bar r_q'$ for the residual representation. Since $\det \bar r_q'=\bar\epsilon_q^{-1}$, we equip $(\bar r_q')^\vee$ with a perfect alternating pairing into $\mu_q$ (using the natural Weil pairing for elliptic curves). Over $F'$, we form the smooth, geometrically integral paired twist of the modular curve of level $pq$ that parametrizes
+\begin{equation}\label{eq:cm-paired}
+  D[p] \simeq E_0[p], \qquad D[q] \simeq (\bar r_q')^\vee.
+\end{equation}
+In Appendix~\ref{app:cm-section}, we verify (following~\cite[\S 7.2.5, pp.~1104--1105]{ACC}) that~\eqref{eq:cm-paired} admits points of good reduction over \emph{unramified} local extensions at every prime of $\mathcal{P}$. At $p$ and all $\ell\in\mathcal{P}\setminus\{q\}$ we take $D=E_0$, while at $q$ we take either the given curve itself (elliptic case), a good supersingular curve after an unramified extension of degree divisible by $2(q^2-1)$ (niveau-two inertia), or a Serre--Tate deformation of an ordinary special fibre via~\cite[Lemma~7.2.2]{ACC} (ordinary finite-flat case).
+
+By Section~\ref{subsec:sylow2}, we pick a totally real solvable Galois extension $L/\mathbb{Q}$ (containing all $L_0$, hence still unramified at $\mathcal{P}$) that provides these unramified local extensions at $\mathcal{P}$ and finite local extensions at any other prescribed split primes. We apply Lemma~\ref{lem:sym-field} to the product of Weil restrictions from $FL$ across all systems and all ordered pairs $(p,q)$ in $\mathcal{P}$ (simultaneously with Theorems~\ref{thm:A} and~\ref{thm:B}). Thus we obtain $K$, $B=K^H$ split completely at $\mathcal{P}$, and elliptic curves $D$ over $FLK$ that satisfy~\eqref{eq:cm-paired} with good reduction at $p$ and $q$.
+
+\subsection{Two lifts, automatic disjointness, and proof of Theorem C}\label{subsec:proof-thmC}
+
+Let $U\supseteq FB$ be any CM field that satisfies~\eqref{eq:two-primes}. We pick a surviving ordered pair $(p,q)$ of distinct primes in $\mathcal{P}$ unramified in $U/\mathbb{Q}$ and set $V=ULK$. Since $L/\mathbb{Q}$ is totally real solvable Galois and $UK/U$ is a $2$-group by~\eqref{eq:uk-2group}, $V$ is a CM field, $V/U$ is solvable Galois, and $V/\mathbb{Q}$ is unramified at both $p$ and $q$. We fix $1\le m\le m_0$ and set $a=m+1$. Over $V$, we apply~\cite[Theorem~6.1.1, p.~1029]{ACC} twice in cohomological normalization,
+\begin{equation}\label{eq:two-lifts}
+  \Sym^m H^1(E_0) \xrightarrow{\ p\ } \Sym^m H^1(D) \xrightarrow{\ q\ } \Sym^m R'.
+\end{equation}
+Here each arrow denotes residual congruence at the indicated prime followed by automorphy lifting, not an isomorphism in characteristic zero.
+
+\emph{Automatic residual disjointness.} At $p$, we take $C=\mathbb{Q}$ and the mod-$p$ representation of $E_0$; at $q$, we take $C=F'$ and $\bar r_q'$. In both cases, the residual image contains $\SL_2(\mathbb{F}_\ell)$ even over the normal closure of $C$. By~\cite[Lemma~7.1.8(2), pp.~1091--1092]{ACC}, the unique subextension of $C(\bar r_\ell)/C$ that is unramified above $\ell$ is $C$ itself. Since $V/\mathbb{Q}$ is unramified above $\ell$, its normal closure $\widetilde{V}/\mathbb{Q}$ is also unramified above $\ell$. Hence $C(\bar r_\ell)\cap\widetilde{V}$ is unramified over $C$ above $\ell$, so we have
+\begin{equation}\label{eq:unram-disjoint}
+  C(\bar r_\ell) \cap \widetilde{V} = C.
+\end{equation}
+Thus we obtain every disjointness condition automatically, with no avoidance hypothesis on $U$. When we apply~\cite[Lemma~7.1.6(1)--(3), p.~1090]{ACC} to $V/C$, we deduce that the adjoint field of the residual symmetric power over $V$ omits $\zeta_\ell$, that the image on the cyclotomic kernel is enormous, and that the residual representation is decomposed generic (its projective image over $\widetilde{V}$ contains $\mathrm{PSL}_2(\mathbb{F}_\ell)$ by~\eqref{eq:unram-disjoint}). Absolute irreducibility holds by the root-group argument in Appendix~\ref{app:symplectic}, and $\ell>\max(a^2,2m+3)$ holds by construction. By~\eqref{eq:cm-paired}, we check that these conditions hold for both source and target of each lift in~\eqref{eq:two-lifts}.
+
+\emph{Characteristic-zero hypotheses and descent.} Both $\Sym^m H^1(D)$ and $\Sym^m R'$ are finitely ramified and crystalline above their lifting primes with labelled weights $0,\dots,m$, and $0<\ell-2a$. The reference cuspidal representation that realizes $\Sym^m H^1(E_0)$ over $V$ is unramified at both $p$ and $q$ by our choice of $E_0$ and all-place compatibility over $V^+$ followed by quadratic base change. From the first application of~\cite[Theorem~6.1.1]{ACC}, we obtain a cuspidal automorphic realization of $\Sym^m H^1(D)$ over $V$, which is also unramified at $q$ since both the reference cuspidal representation and the target $p$-adic representation are unramified at $q$. Independently, good reduction of $D$ at $q$ and~\cite[Theorem~1]{Va} show that the local component has unramified semisimple support of pure weight, which excludes nontrivial monodromy.
+
+We compare characteristic polynomials of Frobenius at good places via Chebotarev density; thus we identify the $q$-adic Galois representation associated to this intermediate cuspidal representation with $\Sym^m H^1(D)$. From the second application of~\cite[Theorem~6.1.1]{ACC} (where we choose the coefficient isomorphism at $q$ that induces the prescribed complex embedding), we obtain automorphy of $\Sym^m R'$ over $V$. We untwist by $\phi^m$ on $V$ to recover $\Sym^m R|_{G_V}$, and by Lemma~\ref{lem:descent}(2) we descend the cuspidal realization across $V/U$ to $U$.
+
+\subsection{Canonical completion and geometric examples}\label{subsec:cm-examples}
+
+To prove strong all-place matching for an abstract weight-two system $R$ without assuming monodromy compatibility, we construct its canonical tempered local prescription at each finite place $v$ in Appendix~\ref{app:cm-section}. We pick a CM Galois potential automorphy field via~\cite[Theorem~7.1.11]{ACC}, descend across the solvable decomposition group at a place above $v$ via Lemma~\ref{lem:descent}(2), and invoke~\cite[Corollary~7.1.15]{ACC} and Lemma~\ref{lem:strings}. Over $U$, the symmetric support matches this canonical prescription by~\eqref{eq:tate-norm}. Hence by Lemma~\ref{lem:strings} and Appendix~\ref{app:local} we identify every local parameter, and by Lemma~\ref{lem:descent}(1) we extend the strong realization to every cyclic tower above $U$. Thus we have proved Theorem~\ref{thm:C}. \qed
+
+In Appendix~\ref{app:cm-section}, we also verify that non-dihedral weight-zero cuspidal automorphic representations on $\GL_2(\mathbb{A}_F)$~\cite[Lemmas~7.1.2 and~7.1.10]{ACC} and $g$-dimensional abelian varieties $A/F$ with totally real multiplication $\End^0_F A = \End^0_{\overline{F}} A = M$ of degree $g$ (via~\cite{Mum,Sch,Fa,Bis}) supply weight-two systems, so we may apply Theorem~\ref{thm:C} to all $g$ factors simultaneously.
+
+\section{The universal tower}\label{sec:tower}
+
+We prove Theorem~\ref{thm:D} by assembling the single-stage fields $B_j=K_j^{H_j}$ along a countable enumeration of all finite tuples of data from Theorems~\ref{thm:A}--\ref{thm:C}, where we choose permutation degrees $N_j$ large enough to ensure linear disjointness from $T_d(P)$.
+
+\subsection{Section exclusion for bounded-dimensional linear groups}\label{subsec:section-excl}
+
+We denote by $T_d(P)$ the compositum in Theorem~\ref{thm:D}(4). Since $P/\mathbb{Q}$ is Galois and the class of finite solvable extensions and finite extensions with group embedding in $\GL_d(k)$ is closed under conjugation, $T_d(P)/\mathbb{Q}$ is Galois. A \emph{section} of a finite group is a quotient of a subgroup.
+
+We fix two distinct odd primes $a,b>d$ and choose $N_0\ge 5$ such that
+\begin{equation}\label{eq:n0-bound}
+  N_0 \ge \max(a,b)(d+1)
+\end{equation}
+and $A_N$ is not a section of $\Gal(P/\mathbb{Q})$ for any $N\ge N_0$. In Appendix~\ref{app:cm-section}, we show via non-modular representation theory of finite $\ell$-groups~\cite{SeR} that for every $N\ge N_0$:
+\begin{enumerate}
+\item $A_N$ is not a section of $\GL_d(k)$ for any finite field $k$, since at least one of $a,b$ is distinct from $\operatorname{char} k$ and every finite $\ell$-subgroup of $\GL_d(\overline{k})$ for $\ell>d$, $\ell\ne\operatorname{char} k$, is diagonalizable of $\ell$-rank at most $d$;
+\item having no section isomorphic to $A_N$ is preserved under subgroups, quotients, extensions, and finite products, and hence holds for the Galois group of every finite Galois subextension of $T_d(P)/\mathbb{Q}$.
+\end{enumerate}
+
+\begin{lemma}\label{lem:sylow-disjoint}
+Let $\{K_j\}_{j\ge 1}$ be a linearly disjoint family of totally real Galois extensions of $\mathbb{Q}$ with $\Gal(K_j/\mathbb{Q})\simeq S_{N_j}$, where every $N_j\ge N_0$. For each $j$, let $H_j\subset S_{N_j}$ be a Sylow $2$-subgroup and set $B_j=K_j^{H_j}$. Then $\Omega = \bigcup_{m\ge 1} B_1\cdots B_m$ is linearly disjoint from $T_d(P)$ over $\mathbb{Q}$.
+\end{lemma}
+
+\begin{proof}
+We fix any $m\ge 1$ and write $L_m=K_1\cdots K_m$, so $\Gal(L_m/\mathbb{Q})\simeq \prod_{j=1}^m S_{N_j}$. The Galois group of $L_m\cap T_d(P)$ over $\mathbb{Q}$ is a common quotient of $\prod_{j=1}^m S_{N_j}$ and $\Gal(T_d(P)/\mathbb{Q})$, so it contains no section isomorphic to any simple group $A_{N_j}$. Hence the kernel $M=\Gal(L_m/(L_m\cap T_d(P)))$ contains $\prod_{j=1}^m A_{N_j}$, and the intersection quotient factors through $\prod_{j=1}^m (S_{N_j}/A_{N_j})$. Since $[S_{N_j}:H_j]$ is odd, each $H_j$ contains an odd permutation and surjects onto $S_{N_j}/A_{N_j}$. Therefore we have
+\begin{equation}\label{eq:sylow-prod-surj}
+  M \cdot \prod_{j=1}^m H_j = \prod_{j=1}^m S_{N_j},
+\end{equation}
+which gives $(B_1\cdots B_m)\cap T_d(P)=\mathbb{Q}$. Since $T_d(P)/\mathbb{Q}$ is Galois, $B_1\cdots B_m$ and $T_d(P)$ are linearly disjoint over $\mathbb{Q}$. When we take the union over all $m\ge 1$, we obtain Lemma~\ref{lem:sylow-disjoint}.
+\end{proof}
+
+For any subfield $P_0\subseteq T_d(P)$ and any family of abelian varieties over $P_0$ of dimension $g\le d/2$, we check that the joint field of all division points lies inside $T_d(P)$. Modulo each prime the Galois group embeds in $\GL_{2g}(\mathbb{F}_\ell)\hookrightarrow \GL_d(\mathbb{F}_\ell)$, while higher congruence kernels are solvable pro-$\ell$ groups. By Lemma~\ref{lem:sylow-disjoint}, linear disjointness over $\mathbb{Q}$ implies that $P_0\Omega$ and $T_d(P)$ are linearly disjoint over $P_0$, so when we restrict to $G_{P_0\Omega}$ we preserve the full joint adelic Galois image and all cross-variety relations.
+
+\subsection{Countable enumeration and proof of Theorem D}\label{subsec:proof-thmD}
+
+Totally real and CM number fields, finite residual maps~\eqref{eq:res-symp}, and regular algebraic Hilbert cusp forms (by finite level and discrete cuspidal spectrum at fixed infinity type) are countable. Equivalence classes of weight-two systems over CM fields (specified by their characteristic polynomials of Frobenius at good places and a complex embedding) are also countable. Indeed, by~\cite[Theorem~7.1.11]{ACC}, each admits a regular algebraic cuspidal realization over one of countably many Galois CM fields; on that potential automorphy field those characteristic polynomials fix the semisimple representation at an irreducible coefficient place by Chebotarev, and by Schur's lemma any two extensions of an irreducible restriction to a normal subgroup differ by a character of the finite quotient. When we vary countably over potential automorphy fields, cuspidal automorphic representations, coefficient places, embeddings, quotient characters, and finite exceptional sets, we enumerate every weight-two system.
+
+We enumerate all finite lists that combine data of the following three kinds, repeating each list infinitely often, together with any finite splitting set of rational primes, any finite avoidance extension of $\mathbb{Q}$, and any lower bound on the permutation degree $N_j$:
+\begin{enumerate}
+\item a totally real field $F$ with its entire family of non-CM elliptic curves, or a specified non-CM regular algebraic Hilbert cusp form over $F$;
+\item residual symplectic data~\eqref{eq:res-symp} over a totally real field $F$;
+\item a CM field $F$, a weight-two system over $F$, and a symmetric power degree bound $m_0\ge 1$.
+\end{enumerate}
+
+At stage $j\ge 1$, we carry out the construction of Sections~\ref{sec:sym-field}--\ref{sec:cm} once for the $j$-th list. If the list contains CM data, by Section~\ref{subsec:cm-primes} we choose $j+2$ fresh common rational primes exceeding $j$ that split completely in $K_1\cdots K_{j-1}$ (by Chebotarev density and the positive-density intersection). If there are no CM data, we pick one fresh prime $>j$ that splits in $K_1\cdots K_{j-1}$. We require $K_j$ in Lemma~\ref{lem:sym-field} to:
+\begin{itemize}
+\item split completely at these fresh primes, at every earlier selected prime, at the first $j$ rational primes, at the initial prescribed finite prime set of Theorem~\ref{thm:D}, and at the splitting set of the $j$-th list;
+\item be linearly disjoint from $K_1\cdots K_{j-1}$, the avoidance field of the $j$-th list, and the prepared normal closures of Section~\ref{subsec:sylow2};
+\item have permutation degree $N_j$ strictly increasing with $j$, exceeding the prescribed lower bound and satisfying $N_j\ge N_0$.
+\end{itemize}
+Since these are finitely many conditions, by Section~\ref{subsec:sylow2} we obtain one totally real $S_{N_j}$-field $K_j$ and one odd-degree subfield $B_j=K_j^{H_j}$.
+
+We set
+\begin{equation}\label{eq:omega-def}
+  \Omega_j = B_1\cdots B_j, \qquad \Omega = \bigcup_{j\ge 1} \Omega_j.
+\end{equation}
+By linear disjointness of $\{K_j\}$, every finite subfield of $\Omega$ has odd degree over $\mathbb{Q}$. Every rational prime $p$ splits completely in all $K_j$ with $j\ge p$, so $p$ has finite local degree even in the normal closure $\bigcup_j K_1\cdots K_j$. Every fresh selected prime and every initially prescribed prime splits completely in every $K_j$, hence in $\Omega$. Thus we obtain~(1), and by Lemma~\ref{lem:sylow-disjoint} we obtain~(4).
+
+Every finite collection of data from Theorems~\ref{thm:A} and~\ref{thm:B} occurs at some stage $j$ with its splitting, avoidance, and permutation-degree bounds, so $B_j\subset\Omega$ proves~(2). For~(3), let $F$ be a CM field with a weight-two system, a degree $m\ge 1$, and a relative ramification bound $s\ge 0$. Since each list repeats infinitely often, this data appears at some stage $j\ge s$ with $j+2$ selected primes $\mathcal{P}_j$ unramified in $F$ and split completely in every $K_i$ ($i\ge 1$). We set $W_0=FB_j$. Then every finite intermediate field $W$ of $F\Omega/W_0$ is a CM field (as a subfield of a compositum of $F$ with a totally real field, containing $F$) and is unramified at all $j+2$ primes of $\mathcal{P}_j$. Any further finite CM extension $U/W$ that ramifies above at most $s\le j$ rational primes leaves at least $j+2-s\ge 2$ primes of $\mathcal{P}_j$ unramified in $U/\mathbb{Q}$, so by Theorem~\ref{thm:C} we obtain the strong realization of $\Sym^m$ over $U$. If an elliptic curve is defined over $F\Omega$, then it descends to $F\Omega_i$ for some $i$, and we apply the same argument at a later stage to prove~(3). If we enlarge $P$ or $d$ afterwards, we apply the same disjointness argument to a tail $\bigcup_{j\ge j_0} B_j$ since $N_j\to\infty$. Thus we have proved Theorem~\ref{thm:D}. \qed
+
+\begin{remark}[Stage-by-stage avoidance for companion constructions]\label{rem:stage-avoidance}
+At each stage $j$ of the construction in Section~\ref{subsec:proof-thmD}, we may impose two further conditions:
+\begin{enumerate}
+\item[(i)] $K_j$ is linearly disjoint from a prescribed finite Galois extension $M_{j-1}/\mathbb{Q}$ determined by stages $1,\dots,j-1$ (for instance, the absolute normal closures of auxiliary solvable extensions constructed over $B_1,\dots,B_{j-1}$); and
+\item[(ii)] the fresh primes selected at stage $j$ split completely in $M_{j-1}$.
+\end{enumerate}
+Condition~(i) is one additional finite avoidance condition in Lemma~\ref{lem:sym-field}, and condition~(ii) is one additional Chebotarev splitting condition on a set of positive Dirichlet density (Section~\ref{subsec:cm-primes}). Hence every conclusion of Theorem~\ref{thm:D} holds unchanged.
+\end{remark}
+
+\section{Discussion}\label{sec:discussion}
+
+In Theorems~\ref{thm:A}--\ref{thm:D}, we turn potential automorphy from a curve-by-curve construction into a permanent property of base fields. Over every totally real enlargement, complex conjugations preserve large residual images inside the Galois group; when we pass to a Sylow-$2$ fixed field $B=K^H$, we turn nonsolvable moduli fields into solvable $2$-group extensions over every overfield $U\supseteq FB$; and over CM fields, we replace auxiliary disjointness by unramifiedness at two surviving primes. Several natural questions remain open.
+
+\begin{openquestion}[Descent across $FB/F$ and effective exceptional loci]\label{oq:descent}
+In Theorem~\ref{thm:A}, the extension $B/\mathbb{Q}$ has odd degree and $B=\mathbb{Q}$ outside the noncuspidal $F$-points of the $27$ modular curves of~\cite[\S 8]{FLHS}. In our proof, we neither make that finite exceptional set of $j$-invariants effective over a general totally real field $F$ nor descend across $FB/F$, since $\Gal(K/\mathbb{Q})\simeq S_a$ is nonsolvable. Can we bound the exceptional set effectively in terms of $[F:\mathbb{Q}]$ and the discriminant of $F$, or construct a solvable odd-degree permanence field $B$ for the finitely many exceptional curves?
+\end{openquestion}
+
+\begin{openquestion}[Non-regular symplectic permanence for abelian surfaces]\label{oq:nonreg}
+In Theorem~\ref{thm:B}, we need regularity of Hodge--Tate weights for~\cite[Theorem~4.2.1]{BLGGT}, which excludes the weights $(0,0,1,1)$ of the first cohomology of an abelian surface. Boxer, Calegari, Gee, and Pilloni~\cite{BCGP} proved potential modularity of abelian surfaces over totally real fields in this non-regular weight. Can we combine their automorphy lifting with Lemma~\ref{lem:conj} and the odd-degree field $B=K^H$ to produce one odd-degree extension $B/\mathbb{Q}$ over which every abelian surface over $F$ with large residual image is automorphic over every totally real overfield $U\supseteq FB$?
+\end{openquestion}
+
+\begin{openquestion}[Eliminating the two-prime unramifiedness condition over CM fields]\label{oq:cm-unram}
+In Theorem~\ref{thm:C}, we allow arbitrary further CM extensions $U\supseteq F_i B$ as long as at least two primes of $\mathcal{P}$ stay unramified in $U/\mathbb{Q}$, which gives automatic disjointness~\eqref{eq:unram-disjoint} via~\cite[Lemma~7.1.8(2)]{ACC}. Does permanent potential automorphy hold for a fixed weight-two system and symmetric power degree $m_0$ over \emph{every} CM overfield $U\supseteq F_i B$ with no unramifiedness condition at all, or is some ramification restriction unavoidable once we fix $B$ in advance?
+\end{openquestion}
+
+\begin{remark}[Scope of the Lean~4 formalization]\label{rem:lean}
+In the accompanying Lean~4 development (built with Mathlib using only Lean's three standard axioms), we formalize $18$ unconditional algebraic, group-theoretic, and combinatorial ingredients across this paper and its companion. For the present paper, these cover the tempered segment-recovery model of Lemma~\ref{lem:strings}, the Schur scalar-ratio twist and large-$m$ bound~\eqref{eq:temp-bound}, the $2$-transitive $S_a$-generation and double-root pencil calculation of Lemma~\ref{lem:sym-field}, the Sylow-$2$ odd-degree and core-free properties of~\eqref{eq:sylow-field}, the Legendre congruence calculations of Lemma~\ref{lem:aux-curve}, the conjugation persistence and perfectness in Lemma~\ref{lem:conj} and Section~\ref{subsec:sp-persist}, the irreducibility and alternating pairing on $\Sym^{2k+1}(K^2)$ in Lemma~\ref{lem:aux-sym}, Jordan-block persistence in Section~\ref{subsec:proof-thmB}, Brauer parity and two-prime pigeonhole in Section~\ref{sec:cm}, and the $A_N$-section exclusion and Sylow-$2$ compositum disjointness of Section~\ref{subsec:section-excl}. We also verify the abstract deduction structure of Theorems~\ref{thm:A}--\ref{thm:D} over typed hypotheses encoding cited theorems and the arithmetic-geometric steps proved here by hand, together with explicit models showing that these hypotheses are jointly satisfiable. Automorphy itself, $p$-adic Hodge theory, Shimura-variety cohomology, and the analytic local Langlands correspondence are not formalized in Lean.
+\end{remark}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\appendix
+
+\section{Local parameters, cyclic descent, and Hilbert residual data}\label{app:local}
+
+In this appendix, we supply the local normalizations and proofs deferred from Sections~\ref{sec:prelim} and~\ref{subsec:ell-witness}.
+
+\subsection{Proof of Lemma~\ref{lem:strings} and archimedean parameters}\label{app:strings}
+
+\begin{proof}[Proof of Lemma~\ref{lem:strings}]
+A Frobenius-semisimple Weil--Deligne representation decomposes into irreducible $\SL_2$-summands (Zelevinsky segments). A segment of length $a\ge 1$ with irreducible unitary Weil type $V$ and real center $b\in\mathbb{R}$ contributes the Weil support
+\begin{equation}\label{eq:string-support}
+  V|\cdot|^{b + (a-1)/2 - j}, \qquad 0\le j < a.
+\end{equation}
+For a generic unitary local component of $\GL_n$, by the generic unitary classification~\cite[Theorem~A]{Tad}, \cite[\S 2.1]{BH} (and for unitary cuspidal representations~\cite[\S 1.1]{BB}) we know that every center satisfies $|b|<1/2$. In a tempered prescription, every center is zero, so every real exponent in the semisimplified Weil support is half-integral. For any generic unitary representation that shares that semisimplified Weil support, every exponent $b+(a-1)/2-j$ is half-integral, so $b\in\tfrac{1}{2}\mathbb{Z}$. When we combine this with $|b|<1/2$, we obtain $b=0$ for every segment.
+
+Once every center vanishes, from the largest real exponent $(a_{\max}-1)/2$ in the support we read off the maximum segment length $a_{\max}$, along with every unitary Weil type $V$ that attains that exponent and its multiplicity. We subtract the full supports~\eqref{eq:string-support} of those segments of length $a_{\max}$ and induct on the total dimension; thus we recover the multiset of all segments uniquely, which proves Lemma~\ref{lem:strings}.
+\end{proof}
+
+For an arbitrary Hilbert weight, we remove the common real power of the norm to pass to unitary normalization, and we restore the arithmetic twist when we compare associated Galois representations. If the unitary two-dimensional representation has arithmetic twist $t$, then its $m$-th symmetric power has arithmetic twist $mt$. To pass from a unitary match $\pi_0$ of rank $m+1$ to its associated Galois representation, we take $\pi_0|\det|^{mt+m/2}$. At each real embedding, the two-dimensional arithmetic exponents are distinct integers $u>v$, so the exponents of the $m$-th symmetric power are
+\begin{equation}\label{eq:hilb-exponents}
+  (m-i)u + i v, \qquad 0\le i\le m.
+\end{equation}
+When we add $m/2$, we align~\eqref{eq:hilb-exponents} with the infinitesimal-character convention in rank $m+1$. Since these exponents are distinct and reversed by conjugation on $\mathbb{C}^\times$, at most one character is invariant on restriction to $\mathbb{C}^\times$, and its real sign is fixed by the determinant.
+
+At a complex archimedean place in weight zero, the unitarized exponents are $m/2-i$ for $0\le i\le m$, which differ pairwise by positive integers $|i-j|\ge 1$. We write characters of $\mathbb{C}^\times$ as $z^u\bar z^v$. By~\cite[\S 2.6]{BH}, nonzero real centers in a generic unitary parameter occur in opposite pairs with the same angular character. Since the exponents here are real, any such pair produces distinct exponents at distance $2|b|\in(0,1)$ (as $|b|<1/2$), which contradicts the integral spacing $|i-j|\ge 1$. Hence every character equals $(z/|z|)^{m-2i}$. By the exact same integral-spacing contradiction, we cover arbitrary regular tempered two-dimensional weights with arithmetic exponents $u>v$ ($u-v\in\mathbb{Z}_{>0}$), since after unitarization the exponents of $\Sym^m$ differ pairwise by positive multiples of $u-v\ge 1$. For polarized systems, we also use the archimedean and purity assertions in~\cite[\S 2.1]{BLGGT}.
+
+\subsection{Proof of Lemma~\ref{lem:descent} and Proposition~\ref{prop:real-to-cm}}\label{app:descent}
+
+\begin{proof}[Proof of Lemma~\ref{lem:descent}]
+For~(1), every open subgroup of $G_F$ has the same connected algebraic monodromy group containing $\SL_2$. Since homogeneous polynomials in two variables of degree $m\ge 1$ form an irreducible $\SL_2$-representation in characteristic zero, the symmetric power is irreducible on every open subgroup. On a prime cyclic base change step~\cite{AC}, any first loss of cuspidality produces a nontrivial self-twist of the cuspidal realization by a character of the cyclic step. From characteristic polynomials of Frobenius at good places and Chebotarev density, we obtain the same self-twist on the restricted Galois representation. On the kernel of the character, irreducibility implies that the intertwiner is scalar, which is impossible. In this comparison, we use a Galois system already defined on every intermediate field by restriction and need no new Galois representation over mixed-signature fields.
+
+For~(2), we apply~\cite[Proposition~6.5.13(2), pp.~1070--1071]{ACC} along a tower of prime cyclic extensions that refines $V/U$. Every intermediate field is still totally real or CM, since complex conjugation is central in the Galois closure of a CM field. At each prime step, the cuspidal realization upstairs is Galois-invariant by equality of Frobenius characteristic polynomials at good places, so by~\cite{AC} we obtain a cuspidal descent downstairs whose archimedean exponents are regular algebraic in the required twist by restriction at infinity. When we restrict the associated Galois representation of this descent back upstairs, we obtain a representation isomorphic to the upper representation. Since that restriction is irreducible, the intertwining space is $1$-dimensional, and the cyclic quotient acts on it by a character $\chi$. We twist the descended cuspidal representation by $\chi^{-1}$ to fix the associated Galois representation before the next step. Agreement of Frobenius characteristic polynomials at good places then identifies all other coefficient places by Chebotarev density. Since semisimplifying $\Sym^m$ after restriction equals forming $\Sym^m$ after semisimplification (by the symmetric filtration), we choose a coefficient characteristic from the compatible system distinct from a given finite residue characteristic and apply~\eqref{eq:tate-norm} and Lemma~\ref{lem:strings}. Thus we obtain exact local parameter agreement at every finite place. Unitary central characters descend by agreement at good places, and by Section~\ref{app:strings} and character uniqueness for determinants we obtain the archimedean parameters.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:real-to-cm}]
+We pick a totally imaginary quadratic extension $Z/V$ split at every place above $p$ with $\zeta_p\notin Z$. By weak approximation on square classes, we prescribe negative signs at all real places, squares above $p$, and odd valuation at a fresh finite prime. Since $V$ is totally real, at most one quadratic choice contains $\zeta_p$.
+
+When we restrict $(r,\mu)$ to $G_Z$, we obtain a polarized representation with multiplier $\mu$ on $G_V$. Indeed, when we compose the second argument of the alternating pairing with a complex conjugation over $V$, we turn it into a symmetric conjugate-dual pairing since $\mu(c)=-1$. Since $\bar r|_{G_Z}$ is irreducible, by prime cyclic base change we transfer the cuspidal witness over $V$ to $Z$, and we preserve ordinarity or potential diagonalizability since every place above $p$ splits in $Z/V$. By Schur's lemma, the two alternating pairings on the identified residual module over $V$ differ by a scalar; hence they match after scalar adjustment over $\overline{\mathbb{F}}_p$. Since the automorphic polarization character is trivial and $n$ is even, its value at $-1$ is $(-1)^n=1$, which matches the CM sign convention in~\cite[\S 2.1]{BLGGT}.
+
+We now verify the three hypotheses of~\cite[Theorem~4.2.1, p.~560]{BLGGT} over $Z$. First, potential diagonalizability persists under restriction~\cite[\S 1.4]{BLGGT}. Second, $Z(\zeta_p)/V$ is abelian, so $\bar r|_{G_{Z(\zeta_p)}}$ is irreducible and the maximal constituent dimension on the subgroup generated by Sylow $p$-subgroups is at most $n$. Third, the transferred cuspidal representation supplies the exact residual polarized automorphy. Hence $r|_{G_Z}$ is polarized automorphic over $Z$. By~\cite[Lemma~2.2.2]{BLGGT}, we descend polarized automorphy from $Z$ to $V$, and by a second application we descend it across $V/U$.
+\end{proof}
+
+\subsection{Hilbert modular form parity and residual primes}\label{app:hilbert-primes}
+
+Let $\pi$ be a non-CM regular algebraic cuspidal automorphic representation of $\GL_2(\mathbb{A}_F)$ in Theorem~\ref{thm:A}(2). We work in regular algebraic normalization, where the central character supplies the automorphic polarization and the determinant is the Galois multiplier. We pick an initial coefficient prime away from the level; then the attached representation is crystalline.
+
+At each real embedding, the two-dimensional arithmetic exponents $u>v$ have constant sum $w=u+v$ independent of the real place, so the weight $k=u-v+1$ has constant parity $k\equiv w+1\pmod 2$. The unitary central character has real sign $(-1)^k$, while the algebraic norm twist $|\cdot|^{-w}$ contributes $(-1)^w$ at complex conjugation. Hence the Galois multiplier sign is
+\begin{equation}\label{eq:hilb-sign}
+  (-1)^{k+w} = -1,
+\end{equation}
+which agrees with~\cite[Theorem~2.1.1, p.~538]{BLGGT}.
+
+We verify that the attached rank-two compatible system is irreducible on every open subgroup of $G_F$. We first check irreducibility over $G_F$ itself: suppose a member decomposed over $G_F$ into two characters. Then each character is de Rham and hence locally algebraic~\cite[Ch.~III]{SeA}, \cite[Appendix~A.2]{BLGGT}; thus we realize the Frobenius characteristic polynomials at good places over $F$ by algebraic Hecke characters and contradict isobaric uniqueness~\cite{JS}. Now restrict this irreducible representation to an open normal subgroup $N\trianglelefteq G_F$. By Clifford's theorem, the restriction is semisimple: if it decomposed into two equal characters, we would violate the distinct labelled Hodge--Tate weights $u>v$; if it decomposed into two distinct characters, $G_F/N$ must exchange them (since the representation is irreducible over $G_F$), producing a quadratic self-twist on Frobenius characteristic polynomials at good places and hence on $\pi$ by strong multiplicity one. By~\cite[Ch.~III, Theorem~4.2 and \S 6]{AC}, $\pi$ would then be induced from a quadratic extension, which must be CM since at a split real place the parameter is a sum of two lines, contradicting the non-CM assumption. Therefore every open subgroup acts irreducibly, and the connected algebraic monodromy group contains $\SL_2$, since every proper connected subgroup of $\PGL_2$ is solvable and fixes a geometric line.
+
+By~\cite[Lemma~7.1.3, p.~1087]{ACC} (with the coefficient enlargement in its proof, or~\cite[Lemma~5.3.1(3)]{BLGGT}), we exclude both Artin-up-to-twist and induced cases. When we intersect complete splitting in the coefficient enlargement with the density-one set, we obtain infinitely many primes $p>7$, unramified in $F$ and away from the level with all labelled weight gaps at most $p-2$, at which the system has a stable $\mathbb{Z}_p$-lattice whose residual image contains $\SL_2(\mathbb{F}_p)$. By~\cite[Theorem~2.1.1(3)--(4)]{BLGGT} we obtain crystallinity and the labelled weights, and by~\cite[Lemma~1.4.3(2)]{BLGGT} we obtain potential diagonalizability. We need no parallel-weight hypothesis.
+
+\section{Symmetric point fields and auxiliary Legendre curves}\label{app:sym-field}
+
+Here we prove Lemmas~\ref{lem:sym-field} and~\ref{lem:aux-curve}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:sym-field}]
+We pass to a dense affine open chart $Z^\circ\subseteq Z$, which meets every prescribed local open subset by local Zariski density at smooth points. If $d=\dim Z^\circ\ge 2$, we embed $Z^\circ\hookrightarrow \mathbb{A}^N$ and intersect with a general hyperplane.
+
+For smoothness, we apply the tangent-hyperplane count of Bertini~\cite[II.8.18]{Har} directly on $Z^\circ$. In the $N$-dimensional dual projective space $(\mathbb{P}^N)^\vee$, the hyperplanes that contain the projective tangent space at one point of $Z^\circ$ form a linear subspace of dimension $N-d-1$ (or are empty). As we vary the point over $Z^\circ$, we sweep a locus of dimension at most
+\begin{equation}\label{eq:bertini-dim}
+  (N - d - 1) + d = N - 1 < N,
+\end{equation}
+so a general hyperplane cut is smooth on $Z^\circ$ regardless of singularities in the projective boundary. It is nonempty of dimension $d-1$ since a general hyperplane cuts the boundary in smaller dimension.
+
+For geometric integrality, we form the incidence variety of triples $(x,y,H)$ with $x\ne y\in Z^\circ$ and $H\in(\mathbb{P}^N)^\vee$ containing both $x$ and $y$. Projection to the distinct-pair locus $(Z^\circ\times Z^\circ)\setminus\Delta$ is a projective bundle, so the incidence variety is geometrically irreducible. Since the general hyperplane cut has dimension $d-1\ge 1$, projection to $(\mathbb{P}^N)^\vee$ is dominant, and its generic fibre (the distinct-pair locus on the generic cut) is irreducible. Suppose the smooth generic cut had several geometric components. Then they are disjoint and split the distinct-pair locus into two nonempty Galois-invariant open and closed subsets (same-component pairs and different-component pairs), which disconnects the generic fibre, a contradiction. By spreading out, we see that geometric integrality holds on a dense Zariski open subset of $(\mathbb{P}^N)^\vee$.
+
+At each prescribed place $v$, we pick a hyperplane transverse to $Z^\circ$ at a point of the prescribed open subset; by the implicit function theorem, small local perturbations keep a point in that open. By weak approximation, we obtain a rational hyperplane in the geometric open that meets all local conditions. We iterate down to dimension~$1$ (or start at dimension~$1$) and pass to the smooth projective completion $C$. Thus we obtain a smooth projective geometrically integral curve $C/\mathbb{Q}$ with nonempty open subsets of $C(\mathbb{Q}_v)$ at every prescribed place.
+
+We apply Moret-Bailly~\cite[Th\'eor\`eme~1.3]{MB} in the form~\cite[Proposition~3.1.1, pp.~545--546]{BLGGT} with base field $\mathbb{Q}$ and trivial local extensions. We obtain a closed point on $C$ whose residue field splits completely at every prescribed place and whose embeddings all lie in the prescribed opens. When we delete finitely many closed points, the opens remain nonempty by smoothness, so by iteration we build a reduced $\mathbb{Q}$-rational divisor $D$ supported on distinct such closed points of arbitrarily large degree $a>2g(C)+4$.
+
+By Riemann--Roch and vanishing above degree $2g(C)-2$ (since $a-4>2g(C)$), the complete linear system $|D|$ separates every zero-dimensional subscheme of $C$ of length at most~$4$. We prove that the generic zero divisor in $|D|$ has geometric monodromy $S_a$:
+\begin{enumerate}
+\item Over the open locus of ordered distinct pairs $(P,Q)\in C^2\setminus\Delta$, sections of $\mathcal{O}_C(D)$ that vanish at $P$ and $Q$ form a projective bundle by evaluation. When we restrict to the nonempty simple-divisor locus, we deduce that the monodromy group is $2$-transitive on the $a$ roots.
+\item We fix a point $P\in C$. Sections of $\mathcal{O}_C(D)$ that vanish to order at least~$2$ at $P$ have codimension~$2$. Vanishing to order at least~$3$ at $P$ imposes one extra independent condition (length~$3\le 4$), and vanishing to order at least~$2$ at a second moving point $Q\ne P$ imposes two conditions (length~$4\le 4$) for one moving parameter $Q$, which has codimension~$1$ inside the double-zero subspace. Hence a general section $s_1$ vanishing twice at $P$ has a zero of exact order~$2$ at $P$ and $a-2$ simple zeros elsewhere. We choose $s_0\in H^0(C,\mathcal{O}(D))$ nonvanishing at all zeros of $s_1$ (which we can do by basepoint freeness over $\overline{\mathbb{Q}}$), and we consider the degree-$a$ pencil
+\begin{equation}\label{eq:pencil}
+  s_1 + t s_0 = 0, \qquad t = -\frac{s_1}{s_0}.
+\end{equation}
+Near $P$, $t=-s_1/s_0$ has a zero of exact order~$2$; hence we have simple quadratic branching in characteristic zero while the remaining $a-2$ roots stay unramified. Inertia at $t=0$ therefore acts as a transposition on the $a$ roots; thus the geometric monodromy group contains a transposition.
+\end{enumerate}
+Every $2$-transitive subgroup of $S_a$ that contains a transposition equals $S_a$. Since geometric and arithmetic monodromy coincide, the splitting field of the generic zero divisor over the parameter space is regular over $\mathbb{Q}$.
+
+In each prescribed local topology, every simple root of a divisor sufficiently close to $D$ in $|D|(\mathbb{Q}_v)$ is $\mathbb{Q}_v$-rational and lies inside the prescribed open by the implicit function theorem. We apply Hilbert irreducibility with weak approximation~\cite[Ch.~3, \S 3.5]{SeT} (where we adjoin the Galois closure of the prescribed avoidance field to the constants, and regularity yields the direct product group). Thus we obtain a rational specialization whose splitting field $K/\mathbb{Q}$ has $\Gal(K/\mathbb{Q})\simeq S_a$, splits completely at all prescribed finite places and at $\infty$, is linearly disjoint from the avoidance field, and carries a point of $Z(K)$ that meets every local open condition at every prolongation.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:aux-curve}]
+We take the Legendre family over $\mathbb{Q}$,
+\begin{equation}\label{eq:legendre}
+  E_\lambda \colon y^2 = x(x-1)(x-\lambda),
+\end{equation}
+and choose $\lambda\in\mathbb{Z}$ by simultaneous congruences. At every odd prime $p\in\mathcal{S}$, we impose $\lambda\equiv 2\pmod p$, so $\Delta=16\lambda^2(1-\lambda)^2$ is a $p$-adic unit and $E_\lambda$ has good reduction. When $q\equiv 1\pmod 4$ is specified, we impose $v_q(\lambda)=1$. We choose a fresh odd prime $r\notin \mathcal{S}\cup\mathcal{L}\cup\{q\}$ and impose $v_r(\lambda)=1$. At each valuation-$1$ prime ($q$ or $r$), we have $v(\Delta)=2$ while $c_4=16(\lambda^2-\lambda+1)$ is a unit, so reduction is multiplicative. At $q\equiv 1\pmod 4$, $-1$ is a square modulo $q$, so the tangent lines at the node are rational (split multiplicative reduction~\cite[Ch.~VII]{Sil}). At $r$, Tate uniformization over at most an unramified quadratic extension~\cite[Ch.~V]{SilA} has Tate parameter of valuation~$2$, which is prime to every odd $\ell\in\mathcal{L}$. When we extract an $\ell$-th root, we obtain ramification of degree $\ell$ over the maximal unramified extension, and hence a nontrivial transvection in $\bar\rho_{E_\lambda,\ell}(G_{\mathbb{Q}})$.
+
+By Dirichlet's theorem and the Chinese remainder theorem, we pick a fresh prime $s\equiv 3\pmod 4$ outside $\mathcal{S}\cup\mathcal{L}\cup\{q,r\}$ such that $-s$ is a nonsquare modulo every $\ell\in\mathcal{L}$, and we impose $\lambda\equiv -1\pmod s$. Modulo $s$,~\eqref{eq:legendre} reduces to $y^2=x^3-x$. Since $-1$ is nonsquare modulo $s$, when we pair $x$ with $-x$ we cancel nonzero $x$-coordinates and obtain $\#E_\lambda(\mathbb{F}_s)=s+1$, so $a_s=0$. The Frobenius polynomial $X^2+s$ is irreducible modulo every $\ell\in\mathcal{L}$; hence there is no $\mathbb{F}_\ell$-rational invariant line. Thus some conjugate of the inertia transvection at $r$ fixes a distinct line. In a basis formed by two distinct fixed lines, powers of these two transvections generate both opposite elementary root groups, and hence all of $\SL_2(\mathbb{F}_\ell)$. Finally, since $v_r(j(E_\lambda))=-2<0$ and CM $j$-invariants are algebraic integers~\cite[Ch.~II]{SilA}, we exclude complex multiplication.
+\end{proof}
+
+\section{Symplectic transvections and auxiliary symmetric powers}\label{app:symplectic}
+
+In this appendix, we prove the symplectic algebra facts of Section~\ref{subsec:sp-persist} and Lemma~\ref{lem:aux-sym}.
+
+\subsection{Transvection generation, perfectness, and irreducibility of \texorpdfstring{$\Sp_n(k)$}{Sp\_n(k)}}\label{app:sp-gen}
+
+Let $k$ be a finite field of odd characteristic with $|k|>3$, and let $(V,\langle\cdot,\cdot\rangle)$ be an $n$-dimensional symplectic space over $k$ ($n=2m\ge 2$). For $v\in V\setminus\{0\}$ and $a\in k$, the symplectic transvection along $v$ is
+\begin{equation}\label{eq:transvection}
+  T_{v,a}(x) = x + a\langle x,v\rangle v.
+\end{equation}
+
+\begin{enumerate}
+\item \emph{Transitivity and generation.} If $x,y\in V\setminus\{0\}$ satisfy $\langle x,y\rangle\ne 0$, then $T_{y-x,a}(x)=y$ for $a=\langle x,y\rangle^{-1}$. If $\langle x,y\rangle=0$ with $x\ne y$, we pick $z\in V\setminus(x^\perp\cup y^\perp)$ (two proper hyperplanes cannot cover $V$) and compose $x\mapsto z\mapsto y$. Thus the subgroup $G_T$ generated by all transvections acts transitively on $V\setminus\{0\}$ and moves any vector to a chosen first basis vector $e_1$. To map $f\in H_1=\{w:\langle e_1,w\rangle=1\}$ to a desired partner $f_1\in H_1$, we observe that $f_1-f\in e_1^\perp$. Transvections along vectors in $e_1^\perp$ fix $e_1$. If $\langle f,f_1\rangle\ne 0$, then one transvection along $f_1-f$ suffices; if $\langle f,f_1\rangle=0$, we pass through an intermediate vector in $H_1\setminus(f^\perp\cup f_1^\perp)$, which is nonempty since $|k|>2$. By induction on the symplectic complement $\langle e_1,f_1\rangle^\perp$, we obtain $G_T=\Sp_n(k)$.
+\item \emph{Perfectness.} Since $|k|>3$, we pick $u\in k^\times$ with $u^2\ne 1$ and let $g\in\Sp_n(k)$ scale $v$ by $u$, scale a symplectic partner by $u^{-1}$, and fix the orthogonal complement. Then
+\begin{equation}\label{eq:transv-comm}
+  [g,\,T_{v,a}] = g T_{v,a} g^{-1} T_{v,-a} = T_{v,(u^2-1)a}.
+\end{equation}
+As $a$ varies over $k$, we recover every transvection parameter. Hence $[\Sp_n(k),\Sp_n(k)]=\Sp_n(k)$.
+\item \emph{Absolute irreducibility.} Let $W\subseteq V\otimes_k \overline{k}$ be a nonzero $\Sp_n(k)$-invariant subspace, and we choose $0\ne w\in W$. For every $v\in V$ with $\langle w,v\rangle\ne 0$, we have $T_{v,1}(w)-w=\langle w,v\rangle v\in W$, hence $v\in W$. Since $\{v\in V:\langle w,v\rangle=0\}$ is a proper $k$-subspace of $V$, its complement spans $V$, so $W=V\otimes_k \overline{k}$.
+\end{enumerate}
+
+\subsection{Proof of Lemma~\ref{lem:aux-sym}}\label{app:aux-sym}
+
+\begin{proof}[Proof of Lemma~\ref{lem:aux-sym}]
+We fix any finite totally real field $V$. Since $q>2(n+1)\ge 6$, by Lemma~\ref{lem:conj}(2) for $E_0/\mathbb{Q}$ we have $\bar\rho_{E_0,q}(G_{V(\zeta_q)})\supseteq \SL_2(\mathbb{F}_q)$.
+
+We verify that $\Sym^{n-1}(\overline{\mathbb{F}}_q^2)$ is irreducible over $\SL_2(\mathbb{F}_q)$. On homogeneous polynomials of degree $d=n-1<q$ in $X,Y$, the upper and lower unipotent groups act by $(X,Y)\mapsto (X+tY,Y)$ and $(X,Y)\mapsto (X,Y+tX)$ for $t\in\mathbb{F}_q$. Each action is polynomial in $t$ of degree at most $d<q$, so by Lagrange interpolation over $\mathbb{F}_q$ we deduce that any $\SL_2(\mathbb{F}_q)$-invariant subspace $W$ is stable under the raising and lowering operators $E=Y\partial_X$ and $F=X\partial_Y$. Their commutator $H=[E,F]=Y\partial_Y - X\partial_X$ satisfies
+\begin{equation}\label{eq:sl2-weights}
+  H(X^{d-i}Y^i) = (2i - d) X^{d-i}Y^i, \qquad 0\le i\le d.
+\end{equation}
+Since $q>2n>2d$, the weights $2i-d$ are pairwise distinct modulo $q$, so $W$ contains some monomial $X^{d-i}Y^i$. When we apply $E$ and $F$ repeatedly, we multiply by nonzero factors at most $d<q$; thus we recover every monomial and prove that $W=\Sym^{n-1}(\overline{\mathbb{F}}_q^2)$.
+
+Since $q>2(n+1)$, by~\cite[Proposition~2.1.2, p.~540]{BLGGT} we deduce that $\bar s|_{G_{V(\zeta_q)}}$ is adequate, with maximal constituent dimension on the subgroup generated by Sylow $q$-subgroups bounded by $n$.
+
+For automorphy, by Lemma~\ref{lem:conj}(2) we also have $\bar\rho_{E_0,7}(G_{V(\zeta_7)})\supseteq \SL_2(\mathbb{F}_7)$. By~\cite[Theorem~4]{FLHS} and~\cite[Theorem~A]{NT} over $V$, we realize $\Sym^{n-1} H^1(E_0)$ by a regular algebraic self-dual weight-zero cuspidal automorphic representation of $\GL_n(\mathbb{A}_V)$ with trivial automorphic polarization character, which matches every local parameter as in Section~\ref{subsec:proof-thmA}. Since $E_0$ has split multiplicative reduction at $q$, its local parameter at every place above $q$ is the length-$2$ special representation, whose $(n-1)$-st symmetric power is the irreducible special representation of dimension $n$. Hence the cuspidal representation is Steinberg at every place above $q$, and therefore ordinary at $q$ by~\cite[\S 2.1, p.~537]{BLGGT}. Its associated $q$-adic Galois representation has multiplier $\epsilon_q^{1-n}$ by~\cite[Theorem~2.1.1(1)]{BLGGT}, and by good Frobenius polynomials and irreducibility it reduces to $\bar s|_{G_V}$.
+\end{proof}
+
+\section{Unramified local models over CM fields and section exclusions}\label{app:cm-section}
+
+In this appendix, we supply the unramified local point constructions, canonical completion, real-multiplication verification, and $A_N$-section exclusion deferred from Sections~\ref{sec:cm} and~\ref{sec:tower}.
+
+\subsection{Unramified local points on the paired modular curve}\label{app:cm-local}
+
+We verify that the paired modular curve~\eqref{eq:cm-paired} over $F'$ has points of good reduction over unramified local extensions at every prime of $\mathcal{P}$. At $p$ and at every $\ell\in\mathcal{P}\setminus\{q\}$, we set $D=E_0$ (which has good reduction at all of $\mathcal{P}$) and pass to a finite unramified extension that trivializes both unramified $q$-torsion modules; once they are trivialized, paired isomorphisms are immediate. At $q$, for an elliptic curve $E$, we set $D=E$ and pass to an unramified extension that trivializes both unramified $p$-torsion modules (the natural Weil pairing already agrees at $q$).
+
+For an abstract weight-two system $R'$ at $v\mid q$ of $F'$, condition~(3) of Section~\ref{subsec:cm-primes} implies that $q$ splits completely in $F'$, so $F'_v=\mathbb{Q}_q$, and the integral representation over $\mathbb{Z}_q$ is crystalline of weights $\{0,1\}$. By~\cite[Lemma~7.1.8(1) and \S 7.2.5, pp.~1104--1105]{ACC}, the connected--\'etale sequence splits into two cases:
+\begin{enumerate}
+\item \emph{Niveau-two inertia.} We choose a good supersingular elliptic curve over a sufficiently large unramified extension of $F'_v$, whose covariant residual inertia gives the dual niveau-two pair. After an unramified extension of even degree, the Frobenius power centralizes the niveau-two inertia pair and lies in its centralizer $\mathbb{F}_{q^2}^\times$, whose exponent divides $q^2-1$. We pass to a further unramified extension of degree divisible by $q^2-1$; then both residual Frobenius actions become trivial, which reduces the match to inertia alone. Since the determinant on $\mathbb{F}_{q^2}^\times$ is the surjective norm $\mathrm{Nm}\colon \mathbb{F}_{q^2}^\times\twoheadrightarrow \mathbb{F}_q^\times$, we adjust in $\mathbb{F}_{q^2}^\times$ to preserve the prescribed alternating pairing.
+\item \emph{Ordinary finite-flat extension.} We pass to a finite unramified extension $K_v/F'_v$ that trivializes both residual unramified characters and pick an ordinary elliptic curve special fibre with trivial residual \'etale character over $K_v$. In paired bases, the desired covariant extension corresponds to a class in $H^1_f(G_{K_v},\mathbb{F}_q(1))$. We write $\chi$ for the unit-root character of the ordinary special fibre. Then the Serre--Tate parametrization of~\cite[p.~1105]{ACC} runs through $H^1_f(G_{K_v},\mathbb{Z}_q(\epsilon_q\chi^{-2}))$, whose reduction onto $H^1_f(G_{K_v},\mathbb{F}_q(1))$ is surjective by~\cite[Lemma~7.2.2]{ACC}. We lift the class (with dualization accounted for) to obtain a good ordinary elliptic curve over $K_v$ with the prescribed paired $q$-torsion, since the connected line and \'etale quotient pair perfectly and rescaling a basis merely rescales the extension class by a unit.
+\end{enumerate}
+In both cases, when we enlarge the unramified degree, we identify $D[p]\simeq E_0[p]$ (already fixed by the special fibre in the ordinary case). As in Section~\ref{subsec:ell-witness}, good reduction defines an open local condition for Section~\ref{subsec:sylow2}.
+
+\subsection{Canonical tempered completion and real multiplication}\label{app:rm}
+
+For an abstract weight-two system $R$ over a CM field $F$ and a finite place $v$, we apply~\cite[Theorem~7.1.11, p.~1095]{ACC} to $R$ alone (with empty prescribed set) to obtain a CM Galois potential automorphy field $M/F$. We fix a place $w\mid v$ of $M$ and let $J=\Gal(M_w/F_v)\subseteq \Gal(M/F)$ be its decomposition group. Since $J$ is solvable (by the wild, tame, and unramified filtration), by Lemma~\ref{lem:descent}(2) we descend the cuspidal realization from $M$ to $M^J$. Since $[M_w:(M^J)_w]=[M_w:F_v]$, the completion of $M^J$ below $w$ equals $F_v$. By~\cite[Corollary~7.1.15, p.~1097]{ACC}, the descended weight-zero cuspidal representation is tempered, and its local parameter has the prescribed semisimplified Weil support by~\eqref{eq:tate-norm} at every auxiliary characteristic away from $v$. By Lemma~\ref{lem:strings}, this tempered local parameter is independent of all choices and defines the canonical prescription at $v$, paired with $(z/|z|)^{m-2i}$ at complex infinity. For a weight-zero non-dihedral cuspidal automorphic representation on $\GL_2(\mathbb{A}_F)$, by~\cite[Lemmas~7.1.2 and~7.1.10]{ACC} we verify that the attached Galois system is a weight-two system whose canonical completion matches its local Langlands parameter by temperedness and~\cite{Va}.
+
+For a geometric example, let $A/F$ be a $g$-dimensional abelian variety over a CM field $F$ with totally real multiplication
+\begin{equation}\label{eq:rm}
+  \End^0_F A = \End^0_{\overline{F}} A = M, \qquad M\text{ totally real}, \quad [M:\mathbb{Q}] = g.
+\end{equation}
+The $g$ eigenspaces of $H^1_{\mathrm{et}}(A_{\overline{F}},\mathbb{Q}_\ell)\otimes_{\mathbb{Q}}\overline{\mathbb{Q}}_\ell$ under $M$ have dimension~$2$ with labelled weights $\{0,1\}$, since singular cohomology is a $2$-dimensional $M$-space and complex conjugation preserves each real eigenspace while swapping the two Hodge summands. At good places, traces weighted by a basis of $M$ are independent of $\ell$ by~\cite[\S 19]{Mum}, and the trace pairing separates the $g$ factors. By smooth proper de Rham comparison~\cite{Sch}, which respects endomorphisms, we obtain de Rhamness with weights $\{0,1\}$ at every place above $\ell$, even at bad reduction; hence~\cite[\S 7.1(5c)]{ACC} holds, while good reduction gives crystallinity. By Faltings's theorem~\cite{Fa} over every finite extension, we obtain semisimplicity and scalar commutant on each factor after scalar extension; thus we conclude strong irreducibility. At a finite place $v$, we pass to a finite local extension of semistable reduction and obtain tempered geometric parameters after unitarization by~\cite[Fact~2.6 and Remark~2.8]{Bis} (where torus and lattice pair in length-$2$ segments). Temperedness persists on each $M$-eigenspace and descends across the local extension since restriction preserves centers. Thus all $g$ factors satisfy Theorem~\ref{thm:C} simultaneously.
+
+\subsection{\texorpdfstring{$A_N$}{A\_N}-section exclusion for \texorpdfstring{$\GL_d(k)$}{GL\_d(k)}}\label{app:an-excl}
+
+We fix distinct odd primes $a,b>d$ and $N\ge \max(a,b)(d+1)$. For each $\ell\in\{a,b\}$, we take $d+1$ disjoint $\ell$-cycles inside $A_N$ to obtain an embedding
+\begin{equation}\label{eq:elem-ab}
+  (\mathbb{Z}/\ell\mathbb{Z})^{d+1} \hookrightarrow A_N.
+\end{equation}
+Let $k$ be any finite field, and we choose $\ell\in\{a,b\}$ with $\ell\ne \operatorname{char} k$. Let $P_\ell$ be any finite $\ell$-subgroup of $\GL_d(k)$. Over $\overline{k}$ (whose characteristic differs from $\ell$), every irreducible representation of a finite $\ell$-group has dimension a power of $\ell$~\cite{SeR}. Indeed, by induction on $|P_\ell|$, when we restrict to a normal subgroup of index $\ell$, it either splits into an orbit of $\ell$ conjugate irreducibles or fixes one irreducible type whose scalar intertwiner lifts across the cyclic quotient with $1$-dimensional multiplicity module. Since $\ell>d$, every irreducible constituent of $P_\ell$ on $\overline{k}^d$ has dimension~$1$, so $P_\ell$ embeds in $(\overline{k}^\times)^d$ and is abelian of $\ell$-rank at most $d$.
+
+Suppose $A_N\simeq H/M$ for $M\trianglelefteq H\le \GL_d(k)$. For a Sylow $\ell$-subgroup $P_\ell$ of $H$, the quotient $P_\ell M/M$ is a Sylow $\ell$-subgroup of $A_N$, so by~\eqref{eq:elem-ab} it contains $(\mathbb{Z}/\ell\mathbb{Z})^{d+1}$. Yet every quotient of an abelian group of $\ell$-rank at most $d$ has $\ell$-rank at most $d$, a contradiction. Therefore $A_N$ is not a section of $\GL_d(k)$.
+
+Let $\mathcal{C}_N$ be the class of finite groups that contain no section isomorphic to the simple group $A_N$. Closure under subgroups and quotients is immediate. For an extension $1\to K_1\to G\to Q\to 1$ with $K_1,Q\in\mathcal{C}_N$, suppose $H/M\simeq A_N$ for $M\trianglelefteq H\le G$. Then $(H\cap K_1)M/M$ is normal in the simple group $A_N$. If it equals $A_N$, then $A_N$ is a quotient of $H\cap K_1\le K_1$, which contradicts $K_1\in\mathcal{C}_N$; if it is trivial, then $H\cap K_1\le M$ and $A_N$ is a section of $Q$, which contradicts $Q\in\mathcal{C}_N$. By induction, we obtain closure under finite products and finite iterations of solvable extensions and $\GL_d(k)$-subgroups, so every finite Galois subextension of $T_d(P)/\mathbb{Q}$ belongs to $\mathcal{C}_N$.
+
+\begin{thebibliography}{BLGGT}
+
+\bibitem[ACC]{ACC}
+P.~B.~Allen, F.~Calegari, A.~Caraiani, T.~Gee, D.~Helm, B.~V.~Le~Hung, J.~Newton, P.~Scholze, R.~Taylor, and J.~A.~Thorne, \emph{Potential automorphy over CM fields}, Ann.\ of Math.\ (2) \textbf{197} (2023), 897--1113.
+
+\bibitem[AKT]{AKT}
+P.~B.~Allen, C.~B.~Khare, and J.~A.~Thorne, \emph{Modularity of $\mathrm{PGL}_2(\mathbb{F}_p)$-representations over totally real fields}, Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{118} (2021), e2108064118.
+
+\bibitem[AC]{AC}
+J.~Arthur and L.~Clozel, \emph{Simple Algebras, Base Change, and the Advanced Theory of the Trace Formula}, Annals of Mathematics Studies \textbf{120}, Princeton University Press, 1989.
+
+\bibitem[AT]{AT}
+E.~Artin and J.~Tate, \emph{Class Field Theory}, AMS Chelsea Publishing, 2009.
+
+\bibitem[BH]{BH}
+A.~I.~Badulescu and G.~Henniart, \emph{Shintani relation for base change: unitary and elliptic representations}, in \emph{Advances in the Theory of Automorphic Forms and Their $L$-Functions}, Contemp.\ Math.\ \textbf{664}, Amer.\ Math.\ Soc., 2016, pp.~23--67.
+
+\bibitem[BLGGT]{BLGGT}
+T.~Barnet-Lamb, T.~Gee, D.~Geraghty, and R.~Taylor, \emph{Potential automorphy and change of weight}, Ann.\ of Math.\ (2) \textbf{179} (2014), 501--609.
+
+\bibitem[BLGHT]{BLGHT}
+T.~Barnet-Lamb, D.~Geraghty, M.~Harris, and R.~Taylor, \emph{A family of Calabi--Yau varieties and potential automorphy II}, Publ.\ Res.\ Inst.\ Math.\ Sci.\ \textbf{47} (2011), 29--98.
+
+\bibitem[Bis]{Bis}
+M.~Bisatt, \emph{Explicit root numbers of abelian varieties}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{372} (2019), 7889--7920.
+
+\bibitem[BB]{BB}
+V.~Blomer and F.~Brumley, \emph{On the Ramanujan conjecture over number fields}, Ann.\ of Math.\ (2) \textbf{174} (2011), 581--605.
+
+\bibitem[BCGP]{BCGP}
+G.~Boxer, F.~Calegari, T.~Gee, and V.~Pilloni, \emph{Abelian surfaces over totally real fields are potentially modular}, Publ.\ Math.\ Inst.\ Hautes \'Etudes Sci.\ \textbf{134} (2021), 153--501.
+
+\bibitem[DS]{DS}
+F.~Diamond and J.~Shurman, \emph{A First Course in Modular Forms}, Graduate Texts in Mathematics \textbf{228}, Springer, 2005.
+
+\bibitem[Di]{Di}
+L.~Dieulefait, \emph{Some remarks on potential automorphy: $S_N$ extensions, compatible systems and deformation rings}, Hexagon 2611.01363, version 2, 29 November 2026, \url{https://hexagonmath.org/2611.01363}
+
+\bibitem[Fa]{Fa}
+G.~Faltings, \emph{Endlichkeitss\"atze f\"ur abelsche Variet\"aten \"uber Zahlk\"orpern}, Invent.\ Math.\ \textbf{73} (1983), 349--366; Erratum, \textbf{75} (1984), 381.
+
+\bibitem[FLHS]{FLHS}
+N.~Freitas, B.~V.~Le~Hung, and S.~Siksek, \emph{Elliptic curves over real quadratic fields are modular}, Invent.\ Math.\ \textbf{201} (2015), 159--206.
+
+\bibitem[HLTT]{HLTT}
+M.~Harris, K.-W.~Lan, R.~Taylor, and J.~Thorne, \emph{On the rigid cohomology of certain Shimura varieties}, Res.\ Math.\ Sci.\ \textbf{3} (2016), Art.~37.
+
+\bibitem[HT]{HT}
+M.~Harris and R.~Taylor, \emph{The Geometry and Cohomology of Some Simple Shimura Varieties}, Annals of Mathematics Studies \textbf{151}, Princeton University Press, 2001.
+
+\bibitem[Har]{Har}
+R.~Hartshorne, \emph{Algebraic Geometry}, Graduate Texts in Mathematics \textbf{52}, Springer, 1977.
+
+\bibitem[He]{He}
+G.~Henniart, \emph{Une preuve simple des conjectures de Langlands pour $\mathrm{GL}(n)$ sur un corps $p$-adique}, Invent.\ Math.\ \textbf{139} (2000), 439--455.
+
+\bibitem[JS]{JS}
+H.~Jacquet and J.~A.~Shalika, \emph{On Euler products and the classification of automorphic representations I}, Amer.\ J.\ Math.\ \textbf{103} (1981), 499--558; \emph{II}, ibid., 777--815.
+
+\bibitem[MB]{MB}
+L.~Moret-Bailly, \emph{Groupes de Picard et probl\`emes de Skolem.\ II}, Ann.\ Sci.\ \'Ecole Norm.\ Sup.\ (4) \textbf{22} (1989), 181--194.
+
+\bibitem[Mum]{Mum}
+D.~Mumford, \emph{Abelian Varieties}, Tata Institute of Fundamental Research Studies in Mathematics \textbf{5}, Oxford University Press, 1970.
+
+\bibitem[Neu]{Neu}
+J.~Neukirch, \emph{Algebraic Number Theory}, Grundlehren der mathematischen Wissenschaften \textbf{322}, Springer, 1999.
+
+\bibitem[NT]{NT}
+J.~Newton and J.~A.~Thorne, \emph{Symmetric power functoriality for Hilbert modular forms}, Ann.\ of Math.\ (2) \textbf{203} (2026), 283--347.
+
+\bibitem[Ro]{Ro}
+D.~E.~Rohrlich, \emph{Elliptic curves and the Weil--Deligne group}, in \emph{Elliptic Curves and Related Topics}, CRM Proc.\ Lecture Notes \textbf{4}, Amer.\ Math.\ Soc., 1994, pp.~125--157.
+
+\bibitem[Sch]{Sch}
+P.~Scholze, \emph{$p$-adic Hodge theory for rigid-analytic varieties}, Forum Math.\ Pi \textbf{1} (2013), e1.
+
+\bibitem[SeA]{SeA}
+J.-P.~Serre, \emph{Abelian $\ell$-Adic Representations and Elliptic Curves}, W.~A.~Benjamin, 1968.
+
+\bibitem[Se72]{Se72}
+J.-P.~Serre, \emph{Propri\'et\'es galoisiennes des points d'ordre fini des courbes elliptiques}, Invent.\ Math.\ \textbf{15} (1972), 259--331.
+
+\bibitem[SeR]{SeR}
+J.-P.~Serre, \emph{Linear Representations of Finite Groups}, Graduate Texts in Mathematics \textbf{42}, Springer, 1977.
+
+\bibitem[SeT]{SeT}
+J.-P.~Serre, \emph{Topics in Galois Theory}, 2nd ed., Research Notes in Mathematics \textbf{1}, A~K~Peters, 2008.
+
+\bibitem[SilA]{SilA}
+J.~H.~Silverman, \emph{Advanced Topics in the Arithmetic of Elliptic Curves}, Graduate Texts in Mathematics \textbf{151}, Springer, 1994.
+
+\bibitem[Sil]{Sil}
+J.~H.~Silverman, \emph{The Arithmetic of Elliptic Curves}, 2nd ed., Graduate Texts in Mathematics \textbf{106}, Springer, 2009.
+
+\bibitem[Sn]{Sn}
+A.~Snowden, \emph{On two dimensional weight two odd representations of totally real fields}, arXiv:0905.4266, 26 May 2009.
+
+\bibitem[Tad]{Tad}
+M.~Tadi\'c, \emph{Classification of unitary representations in irreducible representations of general linear group (non-archimedean case)}, Ann.\ Sci.\ \'Ecole Norm.\ Sup.\ (4) \textbf{19} (1986), 335--382.
+
+\bibitem[Th]{Th}
+J.~A.~Thorne, \emph{Elliptic curves over $\mathbb{Q}_\infty$ are modular}, J.\ Eur.\ Math.\ Soc.\ (JEMS) \textbf{21} (2019), 1943--1948.
+
+\bibitem[Va]{Va}
+I.~Varma, \emph{Local-global compatibility for regular algebraic cuspidal automorphic representations when $\ell\ne p$}, Forum Math.\ Sigma \textbf{12} (2024), e21.
+
+\end{thebibliography}
+
+\end{document}

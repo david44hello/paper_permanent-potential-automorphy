@@ -1,0 +1,50 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+module
+
+import PermanentAutomorphyTauCeti
+
+-- P2 §4.1, Theorem G: Central-Character Integral Brauer Induction & Fiber-Product Descent (10 theorems)
+#check @PermanentAutomorphyTauCeti.thm_G_brauer_elementary_linear_induction
+#print axioms PermanentAutomorphyTauCeti.thm_G_brauer_elementary_linear_induction
+#check @PermanentAutomorphyTauCeti.centralProj_fixed_of_centralChar
+#print axioms PermanentAutomorphyTauCeti.centralProj_fixed_of_centralChar
+#check @PermanentAutomorphyTauCeti.centralProj_indClassFun_eq_zero_of_ne
+#print axioms PermanentAutomorphyTauCeti.centralProj_indClassFun_eq_zero_of_ne
+#check @PermanentAutomorphyTauCeti.centralProj_indClassFun_eq_ind_sup
+#print axioms PermanentAutomorphyTauCeti.centralProj_indClassFun_eq_ind_sup
+#check @PermanentAutomorphyTauCeti.thm_G_central_char_brauer_projection
+#print axioms PermanentAutomorphyTauCeti.thm_G_central_char_brauer_projection
+#check @PermanentAutomorphyTauCeti.thm_G_fiber_product_descent_on_projected_terms
+#print axioms PermanentAutomorphyTauCeti.thm_G_fiber_product_descent_on_projected_terms
+#check @PermanentAutomorphyTauCeti.isPElementary_of_surjective
+#print axioms PermanentAutomorphyTauCeti.isPElementary_of_surjective
+#check @PermanentAutomorphyTauCeti.isElementary_of_surjective
+#print axioms PermanentAutomorphyTauCeti.isElementary_of_surjective
+#check @PermanentAutomorphyTauCeti.thm_G_projected_subgroup_isElementary
+#print axioms PermanentAutomorphyTauCeti.thm_G_projected_subgroup_isElementary
+#check @PermanentAutomorphyTauCeti.thm_G_central_char_brauer_full_descent
+#print axioms PermanentAutomorphyTauCeti.thm_G_central_char_brauer_full_descent
+
+-- P2 §4.3 Corollary H: Complex Shift-and-Subtract Wiener-Ikehara, Sparse Euler Tail & Abel Summation (11 theorems)
+#check @PermanentAutomorphyTauCeti.lSeriesHasSum_conj_reflect
+#print axioms PermanentAutomorphyTauCeti.lSeriesHasSum_conj_reflect
+#check @PermanentAutomorphyTauCeti.lSeriesHasSum_re
+#print axioms PermanentAutomorphyTauCeti.lSeriesHasSum_re
+#check @PermanentAutomorphyTauCeti.lSeriesHasSum_im
+#print axioms PermanentAutomorphyTauCeti.lSeriesHasSum_im
+#check @PermanentAutomorphyTauCeti.wienerIkehara_complex_cancellation
+#print axioms PermanentAutomorphyTauCeti.wienerIkehara_complex_cancellation
+#check @PermanentAutomorphyTauCeti.thm_H_wiener_ikehara_complex_shift_subtract
+#print axioms PermanentAutomorphyTauCeti.thm_H_wiener_ikehara_complex_shift_subtract
+#check @PermanentAutomorphyTauCeti.lSeries_continuousOn_halfplane_of_summable_norm
+#print axioms PermanentAutomorphyTauCeti.lSeries_continuousOn_halfplane_of_summable_norm
+#check @PermanentAutomorphyTauCeti.euler_higher_power_tail_summable_of_deg_bound
+#print axioms PermanentAutomorphyTauCeti.euler_higher_power_tail_summable_of_deg_bound
+#check @PermanentAutomorphyTauCeti.abel_partial_summation_prime_cancellation
+#print axioms PermanentAutomorphyTauCeti.abel_partial_summation_prime_cancellation
+#check @PermanentAutomorphyTauCeti.thm_H_log_weighted_to_prime_sum
+#print axioms PermanentAutomorphyTauCeti.thm_H_log_weighted_to_prime_sum
+#check @PermanentAutomorphyTauCeti.cor_H_tauceti_wiener_ikehara
+#print axioms PermanentAutomorphyTauCeti.cor_H_tauceti_wiener_ikehara
+#check @PermanentAutomorphyTauCeti.nv_corH_tauceti_input
+#print axioms PermanentAutomorphyTauCeti.nv_corH_tauceti_input

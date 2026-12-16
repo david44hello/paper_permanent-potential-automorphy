@@ -1,0 +1,41 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "PermanentAutomorphy",
+  "definition_names": [],
+  "theorem_names": [
+    "PermanentAutomorphy.lem_2_1_weil_string_recovery_and_archimedean",
+    "PermanentAutomorphy.lem_2_2_cyclic_descent_and_tempered_sym_power",
+    "PermanentAutomorphy.lem_3_1_monodromy_sn_generation_and_pencil",
+    "PermanentAutomorphy.lem_3_2_sylow2_odd_corefree_solvable",
+    "PermanentAutomorphy.lem_3_3_legendre_auxiliary_curve",
+    "PermanentAutomorphy.lem_4_1_real_conjugation_sl2_persistence",
+    "PermanentAutomorphy.thm_5_1_symplectic_persistence_transvections_perfect",
+    "PermanentAutomorphy.lem_5_1_sym_power_irreducible_and_alternating",
+    "PermanentAutomorphy.lem_5_4_unipotent_block_and_unit_twist",
+    "PermanentAutomorphy.lem_6_1_6_3_brauer_parity_and_quad_centralizer",
+    "PermanentAutomorphy.thm_7_1_an_section_exclusion_gld",
+    "PermanentAutomorphy.lem_7_1_sylow_compositum_disjoint",
+    "PermanentAutomorphy.thm_8_1_wreath_no_subnormal_delta",
+    "PermanentAutomorphy.thm_8_1_8_2_fitting_height_jh_and_q",
+    "PermanentAutomorphy.thm_8_3_subnormal_character_obstruction",
+    "PermanentAutomorphy.lem_8_4_8_5_block_transitivity_and_interval",
+    "PermanentAutomorphy.thm_9_1_9_2_clebsch_gordan_brauer_cycle",
+    "PermanentAutomorphy.thm_9_3_chebyshev_orthonormality_and_counterexample",
+    "PermanentAutomorphy.nv_all_individual_inputs",
+    "PermanentAutomorphy.nv_joint_all_inputs",
+    "PermanentAutomorphy.thm_A_permanent_potential_automorphy_totally_real",
+    "PermanentAutomorphy.thm_B_uniform_even_rank_symplectic_lifting",
+    "PermanentAutomorphy.thm_C_two_prime_stability_cm_fields",
+    "PermanentAutomorphy.thm_D_universal_totally_real_tower",
+    "PermanentAutomorphy.thm_E_nonnormal_solvable_obstructions",
+    "PermanentAutomorphy.thm_F_completed_native_rankin_selberg",
+    "PermanentAutomorphy.thm_G_descended_completed_functional_equations",
+    "PermanentAutomorphy.cor_H_joint_sato_tate_profinite_classes"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
