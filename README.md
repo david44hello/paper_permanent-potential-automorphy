@@ -1,9 +1,10 @@
 # One Universal Tower Makes Elliptic Curves and All Symmetric Powers Permanently Automorphic
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1.31` (December 16, 2026)
+**Release:** `v1.31` (December 16, 2026)  
+**Preprint (Zenodo, all versions):** [doi:10.5281/zenodo.25290703](https://doi.org/10.5281/zenodo.25290703)
 
-This repository contains the frozen manuscript (`v1.31`), public LaTeX source, figures, and shared Lean 4 formalization companions for *One Universal Tower Makes Elliptic Curves and All Symmetric Powers Permanently Automorphic* (`P1`, Theorems A–D) and its companion paper *Joint Sato–Tate Law Proved for Elliptic Curve Pairs in Every CM Frobenius Class* (`P2`, `v1.23`, Theorems E–G and Corollary H; manuscript repo [`david44hello/paper_chebotarev-sato-tate-cm-pairs`](https://github.com/david44hello/paper_chebotarev-sato-tate-cm-pairs)).
+This repository contains the frozen manuscript (`v1.31`), public LaTeX source, figures, and shared Lean 4 formalization companions for *One Universal Tower Makes Elliptic Curves and All Symmetric Powers Permanently Automorphic* (`P1`, Theorems A–D) and its companion paper *Joint Sato–Tate Law Proved for Elliptic Curve Pairs in Every CM Frobenius Class* (`P2`, `v1.23`, Theorems E–G and Corollary H; manuscript repo [`david44hello/paper_chebotarev-sato-tate-cm-pairs`](https://github.com/david44hello/paper_chebotarev-sato-tate-cm-pairs), Zenodo [doi:10.5281/zenodo.25290717](https://doi.org/10.5281/zenodo.25290717)).
 
 ## Summary
 
