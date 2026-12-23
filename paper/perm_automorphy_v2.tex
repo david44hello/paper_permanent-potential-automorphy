@@ -46,20 +46,29 @@
 \g@addto@macro\@setauthors{%
   \begin{center}
   \vspace{0.4\baselineskip}
-  \footnotesize First version: December 15, 2026. This version: December 15, 2026.
+  \footnotesize \href{https://doi.org/10.5281/zenodo.25290705}{December 15, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/YJKUC.XAZWL}{mathpreprints.org/YJKUC.XAZWL}
   \end{center}%
 }
 \makeatother
 
+\usepackage{xurl}
+\dimen\footins=9.2in
 \begin{document}
 
 \begin{abstract}
-For every totally real field $F$, we construct an odd-degree totally real field $B/\mathbb{Q}$ such that every non-CM elliptic curve over $F$ and all of its symmetric powers are cuspidal automorphic with the expected local parameters over every totally real or CM field that contains $FB$, with no condition on ramification, degree, Galois group, or disjointness. We may choose $B$ to accommodate any prescribed finite list of non-CM regular algebraic Hilbert cusp forms at the same time, while outside finitely many $j$-invariants the elliptic curves need only $B=\mathbb{Q}$. In even rank $n$, once we fix a totally odd residual symplectic representation over $F$ in characteristic $p>2(n+1)$ whose image contains $\Sp_n(k)$, we obtain one field $B$ such that every regular, potentially diagonalizable symplectic lift is automorphic over every totally real field containing $FB$. Over CM fields, we replace disjointness for weight-two systems by two unramified primes. We also build one infinite odd-degree tower that serves all of these results and preserves joint adelic images of bounded-dimension abelian varieties. Key algebraic and group-theoretic steps of the proofs are verified in Lean~4.\footnotemark
+For every totally real field $F$, we construct an odd-degree totally real field $B/\mathbb{Q}$ such that every non-CM elliptic curve over $F$ and all of its symmetric powers are cuspidal automorphic with the expected local parameters over every totally real or CM field that contains $FB$, with no condition on ramification, degree, Galois group, or disjointness. We may choose $B$ to accommodate any prescribed finite list of non-CM regular algebraic Hilbert cusp forms at the same time, while outside finitely many $j$-invariants the elliptic curves need only $B=\mathbb{Q}$. In even rank $n$, once we fix a totally odd residual symplectic representation over $F$ in characteristic $p>2(n+1)$ whose image contains $\Sp_n(k)$, we obtain one field $B$ such that every regular, potentially diagonalizable symplectic lift is automorphic over every totally real field containing $FB$. Over CM fields, we replace disjointness for weight-two systems by two unramified primes. We also build one infinite odd-degree tower that serves all of these results and preserves joint adelic images of bounded-dimension abelian varieties.\footnotemark[2]
 \end{abstract}
 
 \maketitle
-\footnotetext[1]{We formalize in Lean~4 with Mathlib the elementary group-theoretic, combinatorial, and algebraic ingredients of the proofs (18 core statements across this paper and its companion, among them the Sylow-$2$ odd-degree device, transvection generation and perfectness of $\Sp_n(k)$, the conjugation argument of Lemma~\ref{lem:conj}, and the $A_N$-section exclusion of Section~\ref{sec:tower}), together with the logical structure of Theorems~\ref{thm:A}--\ref{thm:D} over explicit typed hypotheses representing the cited theorems and the arithmetic-geometric and analytic steps left outside Lean; automorphy itself is not formalized (Remark~\ref{rem:lean}). Checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. Lean source: \url{https://github.com/david44hello/paper_permanent-potential-automorphy}}
-\setcounter{footnote}{1}
+{\renewcommand{\footnotesize}{\fontsize{6.9}{7.9}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_permanent-potential-automorphy/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}\raggedright
+\item \textbf{2026-12-16, 12:34 UTC} --- v1.31: \href{https://doi.org/10.5281/zenodo.25290705}{doi:10.5281/zenodo.25290705} (latest \href{https://doi.org/10.5281/zenodo.25290703}{25290703}) $\cdot$ \href{https://github.com/david44hello/paper_permanent-potential-automorphy/tree/v1.31}{GitHub v1.31} $\cdot$ \href{https://hexagonmath.org/2612.02879}{Hexagon 2612.02879}
+\item \textbf{2026-12-23, 09:05 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25558623}{doi:10.5281/zenodo.25558623} $\cdot$ \href{https://github.com/david44hello/paper_permanent-potential-automorphy/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_permanent-potential-automorphy/tree/v1.31/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 20 of 28 checked statements are proved unconditionally (18 pure-Mathlib algebraic, group-theoretic, and combinatorial core statements across this paper and its companion covering Lemmas~2.1, 2.2, 3.1, and~3.2, the Sylow-2 construction of~Section~3.2, Lemma~4.1, symplectic persistence in~Section~5.1, Lemma~5.1, Jordan-block persistence in~Section~5.3, Brauer parity and two-prime selection in~Section~6, the $A_N$-section exclusion and Sylow-2 compositum disjointness of~Section~7, and 6 companion-paper core theorems, together with 2 interface-consistency witnesses), and 8 (the abstract deduction structure of~Theorems~A--D in this paper and Theorems~E--G and~Corollary~H in its companion) are proved from explicit typed interface structures encoding cited automorphy-lifting results and the arithmetic-geometric and analytic steps proved by hand, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Automorphy itself, $p$-adic Hodge theory, Shimura-variety cohomology, analytic local Langlands, and the unconditional statements of~Theorems~A--D are not formalized as stated.}
+}
+\setcounter{footnote}{2}
 
 \section{Introduction}\label{sec:intro}
 
@@ -562,7 +571,7 @@ In the accompanying Lean~4 development (built with Mathlib using only Lean's thr
 \end{remark}
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \appendix
 

@@ -1,11 +1,14 @@
 # One Universal Tower Makes Elliptic Curves and All Symmetric Powers Permanently Automorphic
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1.31` (December 16, 2026)  
-**Preprint (Hexagon):** [hexagon:2612.02879](https://hexagonmath.org/2612.02879)  
-**Archive (Zenodo, all versions):** [doi:10.5281/zenodo.25290703](https://doi.org/10.5281/zenodo.25290703)
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/YJKUC.XAZWL  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25558623  
+**Archive (Zenodo, all versions):** https://doi.org/10.5281/zenodo.25290703  
+**Preprint (Hexagon):** https://hexagonmath.org/2612.02879  
 
-This repository contains the frozen manuscript (`v1.31`), public LaTeX source, figures, and shared Lean 4 formalization companions for *One Universal Tower Makes Elliptic Curves and All Symmetric Powers Permanently Automorphic* (`P1`, Theorems A–D) and its companion paper *Joint Sato–Tate Law Proved for Elliptic Curve Pairs in Every CM Frobenius Class* (`P2`, `v1.23`, Theorems E–G and Corollary H; manuscript repo [`david44hello/paper_chebotarev-sato-tate-cm-pairs`](https://github.com/david44hello/paper_chebotarev-sato-tate-cm-pairs), Hexagon [2612.02881](https://hexagonmath.org/2612.02881), Zenodo [doi:10.5281/zenodo.25290717](https://doi.org/10.5281/zenodo.25290717)).
+
+This repository contains the frozen manuscript (`v2`), public LaTeX source, figures, and shared Lean 4 formalization companions for *One Universal Tower Makes Elliptic Curves and All Symmetric Powers Permanently Automorphic* (`P1`, Theorems A–D) and its companion paper *Joint Sato–Tate Law Proved for Elliptic Curve Pairs in Every CM Frobenius Class* (`P2`, `v1.23`, Theorems E–G and Corollary H; manuscript repo [`david44hello/paper_chebotarev-sato-tate-cm-pairs`](https://github.com/david44hello/paper_chebotarev-sato-tate-cm-pairs), Hexagon [2612.02881](https://hexagonmath.org/2612.02881), Zenodo [doi:10.5281/zenodo.25290717](https://doi.org/10.5281/zenodo.25290717)).
 
 ## Summary
 
@@ -15,18 +18,20 @@ For every totally real field $F$, we construct an odd-degree totally real field 
 
 | Path | Description |
 | --- | --- |
-| `paper/perm_automorphy_v1.31.pdf` | Frozen `v1.31` manuscript PDF (27 pages) |
-| `paper/perm_automorphy_v1.31.tex` | Public LaTeX source for `v1.31` (with `paper/figures/*.pdf`) |
+| `paper/perm_automorphy_v2.pdf` | Frozen `v2` manuscript PDF (27 pages) |
+| `paper/perm_automorphy_v2.tex` | Public LaTeX source for `v2` (with `paper/figures/*.pdf`) |
 | `lean/` | Shared pure-Mathlib Lean 4 (`v4.35.0`) formalization (18 core statements across `P1` and `P2`, plus typed headline wrappers for Theorems A–D) |
 | `comparator/` | Frozen statement definitions and `lake comparator` configuration (`nanoda 0.4.32`) |
 | `lean_tauceti/` | Separate `TauCeti`-based Lean 4 companion (19 unconditional core theorems for `P2` Brauer induction and Wiener–Ikehara prime cancellation) |
 | `SHA256SUMS` | SHA-256 checksums for the manuscript, source, figures, and repository metadata |
 
-## Lean 4 Verification Scope & Manuscript Crosswalk (`P1 v1.31` / `P2 v1.23`)
+## Lean 4 Verification
 
-- **Pure-Mathlib core (`lean/`):** We verify 18 elementary group-theoretic, combinatorial, and algebraic ingredients across `P1` and `P2`, together with the logical structure of Theorems A–D over explicit typed hypotheses representing the cited theorems and arithmetic-geometric / analytic steps left outside Lean; checked with `lake comparator` using `nanoda 0.4.32`.
-- **`TauCeti` companion (`lean_tauceti/`):** We verify 19 unconditional core theorems covering central-character integral Brauer induction, fiber-product scalar-kernel descent, and complex shift-and-subtract Wiener–Ikehara prime cancellation (checked in Lean 4 without `lake comparator`).
-- **Scope boundary:** Automorphy itself, Grunwald–Wang class field theory, Rankin–Selberg analytic continuation, and global epsilon-factor identities are not formalized in Lean.
+Lean 4 source: https://github.com/david44hello/paper_permanent-potential-automorphy/tree/v1.31/lean (checked with `lake comparator` using `nanoda` 0.4.32). 20 of 28 checked statements are proved unconditionally (18 pure-Mathlib algebraic, group-theoretic, and combinatorial core statements across this paper and its companion covering Lemmas 2.1, 2.2, 3.1, and 3.2, the Sylow-2 construction of Section 3.2, Lemma 4.1, symplectic persistence in Section 5.1, Lemma 5.1, Jordan-block persistence in Section 5.3, Brauer parity and two-prime selection in Section 6, the A_N-section exclusion and Sylow-2 compositum disjointness of Section 7, and 6 companion-paper core theorems, together with 2 interface-consistency witnesses), and 8 (the abstract deduction structure of Theorems A–D in this paper and Theorems E–G and Corollary H in its companion) are proved from explicit typed interface structures encoding cited automorphy-lifting results and the arithmetic-geometric and analytic steps proved by hand, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Automorphy itself, p-adic Hodge theory, Shimura-variety cohomology, analytic local Langlands, and the unconditional statements of Theorems A–D are not formalized as stated.
+
+## Manuscript Crosswalk (`P1` / `P2`)
+
+- **`TauCeti` companion (`lean_tauceti/`):** 19 unconditional core theorems for `P2` (checked in Lean 4 without `lake comparator`).
 
 | Lean Core Declaration | Paper & Frozen Location (`P1 v1.31` / `P2 v1.23`) |
 | --- | --- |
